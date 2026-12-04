@@ -7,26 +7,26 @@
   <meta name="description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
   <meta name="keywords" content="touchpainted, Windows touchpad gesture launcher, Rust Win32 HID launcher, Precision Touchpad gestures, draw letter on touchpad to open app">
   <link rel="canonical" href="https://tunahanbasri.github.io/touchpainted/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="touchpainted">
-<meta property="og:title" content="touchpainted — Touchpad Gesture Launcher for Windows (Pure Rust, ~230 KB)">
-<meta property="og:description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
-<meta property="og:url" content="https://tunahanbasri.github.io/touchpainted/">
-<meta property="og:image" content="https://tunahanbasri.github.io/touchpainted/assets/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="touchpainted — Touchpad Gesture Launcher for Windows (Pure Rust, ~230 KB)">
-<meta name="twitter:description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
-<meta name="twitter:image" content="https://tunahanbasri.github.io/touchpainted/assets/og.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="touchpainted">
+  <meta property="og:title" content="touchpainted — Touchpad Gesture Launcher for Windows (Pure Rust, ~230 KB)">
+  <meta property="og:description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
+  <meta property="og:url" content="https://tunahanbasri.github.io/touchpainted/">
+  <meta property="og:image" content="https://tunahanbasri.github.io/touchpainted/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="touchpainted — Touchpad Gesture Launcher for Windows (Pure Rust, ~230 KB)">
+  <meta name="twitter:description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
+  <meta name="twitter:image" content="https://tunahanbasri.github.io/touchpainted/assets/og.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='12' y='14' width='40' height='36' rx='6' fill='none' stroke='%23f97316' stroke-width='3.5'/%3E%3Cpath d='M22 38c3-7 7-12 14-12' fill='none' stroke='%2300f0ff' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='26' r='3.5' fill='%2300f0ff'/%3E%3C/svg%3E">
 
-          
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "touchpainted",
+    "softwareVersion": "1.0.2",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
     "url": "https://tunahanbasri.github.io/touchpainted/",
@@ -267,7 +267,7 @@
 
     .feat-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 18px;
     }
     .feat-card {
@@ -276,7 +276,7 @@
       border-radius: 14px;
       padding: 22px;
     }
-    .feat-idx {
+    .feat-idx, .step-idx {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       color: var(--cyan);
@@ -329,9 +329,6 @@
     .tp-step.done i { background: var(--rust); border-color: var(--rust); color: #000; }
     .tp-binds { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     .tp-binds b { display: inline-block; width: 22px; color: var(--rust); font-family: monospace; }
-    .tp-modes { display: grid; gap: 6px; }
-    .tp-mode { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: 13px inherit; cursor: pointer; text-align: left; }
-    .tp-mode.on { border-color: var(--rust); color: var(--text); }
     .tp-result { min-height: 60px; font-size: 14px; color: var(--text); line-height: 1.5; }
     .tp-result a { color: var(--cyan); }
     @media (max-width: 820px) { .tp-body { grid-template-columns: 1fr; } .tp-side { border-left: 0; border-top: 1px solid var(--border); } }
@@ -350,7 +347,7 @@
           </svg>
         </span>
         <span>touchpainted</span>
-        <span class="ver-pill">Rust · ~230 KB</span>
+        <span class="ver-pill">v1.0.2 · ~230 KB</span>
       </a>
 
       <div class="nav-links">
@@ -372,7 +369,7 @@
   <header class="hero container">
     <div class="eyebrow">
       <span data-en>WINDOWS 10 / 11 · PURE RUST · ZERO EXTERNAL CRATES</span>
-      <span data-tr>WİNDOWS 10 / 11 · SAF RUST · SIFIR DIŞ BAĞIMLILIK</span>
+      <span data-tr>WINDOWS 10 / 11 · SAF RUST · SIFIR DIŞ BAĞIMLILIK</span>
     </div>
     <h1>
       <span data-en>Turn your laptop touchpad into a zero-pressure gesture launcher.</span>
@@ -464,6 +461,16 @@
         <h3><span data-en>Tiny Single Executable</span><span data-tr>~230 KB Tek Çalıştırılabilir Dosya</span></h3>
         <p><span data-en>Written in pure Rust using only Win32 and <code>hid.dll</code> with zero external crates and minimal memory footprint in the system tray.</span><span data-tr>Yalnızca Win32 ve <code>hid.dll</code> çağrıları kullanan saf Rust kodu sayesinde ek paket olmadan ~230 KB boyutunda çalışır.</span></p>
       </article>
+      <article class="feat-card">
+        <span class="feat-idx">05 // CUSTOM LETTERS</span>
+        <h3><span data-en>Teach Any Letter (A–Z)</span><span data-tr>Herhangi Bir Harf Öğret (A–Z)</span></h3>
+        <p><span data-en>Built-in recognizer covers <code>C</code>, <code>V</code>, <code>M</code>, <code>S</code>, and <code>W</code>. Press <code>T</code> in the overlay to teach your own stroke for any letter <code>A–Z</code> and bind executables, folders, URIs, or URLs in <code>config.json</code>.</span><span data-tr>Yerleşik tanıyıcı <code>C</code>, <code>V</code>, <code>M</code>, <code>S</code> ve <code>W</code> harflerini kapsar. Pencerede <code>T</code> tuşuna basarak <code>A–Z</code> arası herhangi bir harfi kendi çiziminizle öğretebilir; program, klasör, URI veya URL bağlayabilirsiniz.</span></p>
+      </article>
+      <article class="feat-card">
+        <span class="feat-idx">06 // SETTINGS &amp; STARTUP</span>
+        <h3><span data-en>Custom Hotkey &amp; Opt-In Startup</span><span data-tr>Özel Kısayol &amp; İsteğe Bağlı Başlangıç</span></h3>
+        <p><span data-en>Rebind or disable the global hotkey (<code>Ctrl+Space</code> by default) and toggle Start with Windows (off by default, silent <code>--autostart</code> tray launch) directly from the ⚙ Settings panel or tray menu.</span><span data-tr>Genel kısayolu (varsayılan <code>Ctrl+Space</code>) ⚙ Ayarlar panelinden değiştirip kapatabilir; varsayılan olarak kapalı gelen Windows ile Başlat (<code>--autostart</code> ile tepside sessiz açılış) seçeneğini tek tıkla yönetebilirsiniz.</span></p>
+      </article>
     </div>
   </section>
 
@@ -474,7 +481,7 @@
       <article class="step-card">
         <span class="step-idx">01 // ACTIVATE</span>
         <h3><span data-en>Double-Tap With Two Fingers</span><span data-tr>İki Parmakla Çift Dokunun</span></h3>
-        <p><span data-en>Briefly double-tap anywhere on the Precision Touchpad with two fingers to arm the gesture canvas.</span><span data-tr>Hareket algılamayı açmak için dokunmatik yüzeye iki parmakla hafifçe çift dokunun.</span></p>
+        <p><span data-en>Briefly double-tap anywhere on the Precision Touchpad with two fingers — or press your customizable hotkey (<code>Ctrl+Space</code> by default) — to arm the gesture canvas.</span><span data-tr>Hareket tuvalini açmak için dokunmatik yüzeye iki parmakla hafifçe çift dokunun ya da özelleştirilebilir kısayolu (varsayılan <code>Ctrl+Space</code>) kullanın.</span></p>
       </article>
       <article class="step-card">
         <span class="step-idx">02 // DRAW</span>
@@ -484,7 +491,7 @@
       <article class="step-card">
         <span class="step-idx">03 // LAUNCH</span>
         <h3><span data-en>Bound Program Starts</span><span data-tr>Uygulama Anında Açılır</span></h3>
-        <p><span data-en>touchpainted matches the stroke immediately and launches the configured executable or command from the tray.</span><span data-tr>touchpainted çizimi anında eşleştirir ve atadığınız programı veya komutu arka plandan çalıştırır.</span></p>
+        <p><span data-en>touchpainted matches the stroke immediately and launches the configured executable, folder, or URL from the tray. First run guides you through optional Start with Windows setup.</span><span data-tr>touchpainted çizimi anında eşleştirir ve atadığınız program, klasör veya adresi arka plandan açar. İlk açılışta isteğe bağlı Windows ile Başlat ayarı için rehber sunulur.</span></p>
       </article>
     </div>
   </section>
@@ -656,6 +663,7 @@
       if (!pts.length) { pts.push([0, 0]); }
       feed(e.deltaX * 0.9, e.deltaY * 0.9);
     }, { passive: false });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && armed) idle(); });
     function finish(r) {
       armed = false; clearTimeout(evalTimer); setState('MATCH \u00b7 ' + r.letter + ' (' + Math.round(r.score) + '%)', 'ok'); setStep(3); redraw();
       var L = r.letter, dl = 'https://github.com/TunahanBasri/touchpainted/releases/latest';
