@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GroundWiki — Open Character &amp; Context Memory Standard for AI Translation</title>
+  <meta name="description" content="Open MIT-licensed 5W1H character &amp; relationship context standard (.wiki.json / .gwiki.json) that helps translators, games, and AI agents fix pronouns and social honorifics with 0 MB GPU overhead.">
+  <meta name="keywords" content="GroundWiki, context graph, pronoun resolution, 5W1H knowledge graph, lorebook standard, JSON schema narrative AI, low-latency translation context, synaptic graph diffusion">
+  <link rel="canonical" href="https://tunahanbasri.github.io/GroundWiki/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GroundWiki Specification">
+<meta property="og:title" content="GroundWiki — Open Character &amp; Context Memory Standard for AI Translation">
+<meta property="og:description" content="Open MIT-licensed 5W1H character &amp; relationship context standard (.wiki.json / .gwiki.json) that helps translators, games, and AI agents fix pronouns and social honorifics with 0 MB GPU overhead.">
+<meta property="og:url" content="https://tunahanbasri.github.io/GroundWiki/">
+<meta property="og:image" content="https://tunahanbasri.github.io/GroundWiki/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GroundWiki — Open Character &amp; Context Memory Standard for AI Translation">
+<meta name="twitter:description" content="Open MIT-licensed 5W1H character &amp; relationship context standard (.wiki.json / .gwiki.json) that helps translators, games, and AI agents fix pronouns and social honorifics with 0 MB GPU overhead.">
+<meta name="twitter:image" content="https://tunahanbasri.github.io/GroundWiki/assets/og.png">
+  <!-- Custom SVG Graph Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0b09'/%3E%3Cline x1='18' y1='20' x2='46' y2='18' stroke='%2338bdf8' stroke-width='3'/%3E%3Cline x1='18' y1='20' x2='34' y2='46' stroke='%23f43f5e' stroke-width='3'/%3E%3Cline x1='46' y1='18' x2='34' y2='46' stroke='%23f59e0b' stroke-width='2.5' stroke-dasharray='4 3'/%3E%3Ccircle cx='18' cy='20' r='7' fill='%2310b981'/%3E%3Ccircle cx='46' cy='18' r='6' fill='%2338bdf8'/%3E%3Ccircle cx='34' cy='46' r='6' fill='%23f43f5e'/%3E%3C/svg%3E">
+
+          
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "GroundWiki",
+    "version": "1.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "programmingLanguage": "Python",
+    "codeRepository": "https://github.com/TunahanBasri/GroundWiki",
+    "url": "https://tunahanbasri.github.io/GroundWiki/",
+    "author": {
+      "@type": "Person",
+      "name": "Tunahan Basri",
+      "url": "https://tunahanbasri.github.io/"
+    },
+    "description": "Open 5W1H character and relationship context graph specification (.wiki.json / .gwiki.json) with closed-form synaptic diffusion compiler."
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --panel: #141210;
+      --panel-2: #1c1916;
+      --border: rgba(245, 158, 11, 0.16);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --dim: #78716c;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #f43f5e;
+      --sky: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: 'IBM Plex Mono', monospace; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      width: 100%;
+      background: rgba(11, 10, 9, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .topbar-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .spec-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Fraunces', serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .spec-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spec-dot svg { width: 17px; height: 17px; }
+    .rfc-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--amber); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .btn-lang {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+      cursor: pointer;
+    }
+    .btn-gh {
+      background: var(--amber);
+      color: #0b0a09;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 7px 14px;
+      border-radius: 7px;
+    }
+
+    /* Compact Top Hero */
+    .hero { padding: 44px 0 32px; }
+    .hero-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(32px, 4.5vw, 52px);
+      line-height: 1.12;
+      max-width: 900px;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 17px;
+      margin-bottom: 24px;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      color: #e7e5e4;
+    }
+
+    /* Shared Section Headers */
+    section.spec-block { padding: 52px 0; border-top: 1px solid var(--border-subtle); }
+    .sec-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--amber);
+      margin-bottom: 8px;
+      display: block;
+    }
+    h2.serif-h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(25px, 3.2vw, 34px);
+      margin-bottom: 10px;
+    }
+    .sub-p { color: var(--muted); max-width: 760px; margin-bottom: 24px; font-size: 15.5px; }
+
+    /* Before vs After Comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .cmp-card {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .cmp-card.good {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, var(--panel) 100%);
+    }
+    .cmp-card.bad {
+      border-color: rgba(244, 63, 94, 0.28);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.04) 0%, var(--panel) 100%);
+    }
+    .status-pill {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .pill-bad { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .pill-good { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .cmp-card h3 { font-size: 18px; margin-bottom: 14px; }
+    .ex-item {
+      background: #0d0c0a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+    }
+    .ex-item:last-child { margin-bottom: 0; }
+    .ex-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--dim);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .ex-src { color: var(--muted); margin-bottom: 6px; }
+    .ex-bad { color: #fda4af; font-weight: 600; }
+    .ex-good { color: #6ee7b7; font-weight: 600; }
+
+    /* 3-Step Workflow */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .step-card {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .step-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--emerald);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .step-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .step-card p { font-size: 14px; color: var(--muted); }
+
+    /* Interactive 2D Detective Pinboard Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+    .canvas-card {
+      position: relative;
+      background: radial-gradient(circle at center, #191613 0%, #0e0c0a 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+    }
+    .canvas-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(0,0,0,0.35);
+    }
+    #pinboardCanvas {
+      width: 100%;
+      height: 410px;
+      display: block;
+      cursor: grab;
+    }
+    #pinboardCanvas:active { cursor: grabbing; }
+    .string-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(0,0,0,0.35);
+    }
+    .string-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .line-swatch { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .insp-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .insp-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .scene-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scene-btn {
+      text-align: left;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .scene-btn:hover, .scene-btn.active {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .scene-btn small {
+      display: block;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .resolution-readout {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      background: #0d0c0a;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 10px;
+      padding: 13px;
+      color: #d6d3d1;
+      line-height: 1.55;
+    }
+    .resolution-readout div { margin-bottom: 6px; }
+    .resolution-readout div:last-child { margin-bottom: 0; }
+    .tag-raw { color: #fda4af; font-weight: 600; margin-right: 4px; }
+    .tag-fix { color: #6ee7b7; font-weight: 600; margin-right: 4px; }
+    .tag-why { color: var(--amber); font-weight: 600; margin-right: 4px; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 108px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--amber));
+      width: 0%;
+      transition: width 0.28s ease;
+    }
+
+    /* Engineering Matrix */
+    .matrix-card {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .slider-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+    }
+    input[type="range"] { accent-color: var(--amber); width: 220px; }
+
+    table.mat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      text-align: right;
+    }
+    table.mat-table th, table.mat-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    table.mat-table th:first-child, table.mat-table td:first-child { text-align: left; font-weight: 600; color: var(--amber); }
+
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .schema-card {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 24px;
+      transition: 0.2s;
+    }
+    .schema-card:hover { border-color: var(--emerald); }
+    .schema-card h3 { font-family: 'IBM Plex Mono', monospace; font-size: 16px; margin-bottom: 8px; color: var(--emerald); }
+    .schema-card p { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .schema-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 7px 13px;
+      border-radius: 7px;
+    }
+
+    pre.codebox {
+      background: #0d0c0a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #e7e5e4;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 34px 0;
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+
+    html[data-lang="en"] [data-tr] { display: none !important; }
+    html[data-lang="tr"] [data-en] { display: none !important; }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="spec-brand">
+        <span class="spec-dot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/>
+            <line x1="8.7" y1="7.4" x2="10.7" y2="15.3"/><line x1="15.3" y1="7.4" x2="13.3" y2="15.3"/><line x1="9" y1="6" x2="15" y2="6"/>
+          </svg>
+        </span>
+        <span>GroundWiki</span>
+        <span class="rfc-tag">RFC Spec v1.0.0</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#problem"><span data-en>Why GroundWiki?</span><span data-tr>Neden Gerekli?</span></a>
+        <a href="#how-it-works"><span data-en>How It Works</span><span data-tr>Nasıl Çalışır?</span></a>
+        <a href="#pinboard"><span data-en>Interactive Pinboard</span><span data-tr>Canlı Pano</span></a>
+        <a href="#diffusion"><span data-en>Under the Hood</span><span data-tr>Mühendislik</span></a>
+        <a href="#schemas"><span data-en>Schemas</span><span data-tr>Şemalar</span></a>
+      </div>
+
+      <div class="nav-right">
+        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <a href="https://github.com/TunahanBasri/GroundWiki" target="_blank" rel="noopener" class="btn-gh">GitHub (MIT)</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Plain-Language Hero -->
+  <header class="hero container">
+    <div class="hero-kicker">
+      <span data-en>MIT Open Standard · Character &amp; Context Memory</span>
+      <span data-tr>MIT Açık Standart · Karakter &amp; Bağlam Hafızası</span>
+    </div>
+    <h1>
+      <span data-en>Give AI translators and games instant memory of who is speaking to whom.</span>
+      <span data-tr>Yapay zeka çevirmenlerine ve oyunlara karakter ilişkilerini anında öğreten açık standart.</span>
+    </h1>
+    <p>
+      <span data-en>AI translators read one sentence at a time without knowing the story—so they mix up he/she pronouns (like spoken Chinese <code>tā</code>), lose dropped subjects, and confuse formal <code>siz</code> with casual <code>sen</code>. GroundWiki stores your world's character relationships in a tiny file (under 64 KB) that apps read in microseconds without slowing down your GPU.</span>
+      <span data-tr>Çeviri modelleri cümleleri hikayeden kopuk, tek tek okuduğu için seste aynı çıkan cinsiyet zamirlerini (<code>tā</code>: o erkek / o kadın) karıştırır, gizli özneleri kaybeder ve saygı bildiren <code>siz</code> ile samimi <code>sen</code> hitabını ayıramaz. GroundWiki, karakterlerin kim olduğunu ve birbirine nasıl hitap ettiğini 64 KB'ın altındaki tek bir dosyada tutar; ekran kartını hiç yormadan anında düzeltme yapar.</span>
+    </p>
+    <div class="hero-badges">
+      <span class="pill" data-en>Fixes He/She &amp; "Sen/Siz"</span>
+      <span class="pill" data-tr>Cinsiyet &amp; "Sen/Siz" Düzeltme</span>
+      <span class="pill" data-en>0 MB GPU Overhead</span>
+      <span class="pill" data-tr>0 MB GPU Yükü</span>
+      <span class="pill" data-en>&lt; 64 KB Portable File</span>
+      <span class="pill" data-tr>&lt; 64 KB Taşınabilir Dosya</span>
+      <span class="pill">MIT Open Standard</span>
+    </div>
+  </header>
+
+  <!-- Section 1: Why It Matters (Before vs After) -->
+  <section id="problem" class="spec-block container">
+    <span class="sec-kicker">
+      <span data-en>01 · The Problem &amp; The Fix</span>
+      <span data-tr>01 · Sorun ve Çözüm</span>
+    </span>
+    <h2 class="serif-h2">
+      <span data-en>Why Translators Make Mistakes — Before vs. After</span>
+      <span data-tr>Çevirmenler Neden Hata Yapar? Öncesi ve Sonrası</span>
+    </h2>
+    <p class="sub-p">
+      <span data-en>Pasting a 500-word wiki bio into every subtitle freezes local models or gets translated onto the screen. GroundWiki gives the translator only the active relationship rule at zero latency cost.</span>
+      <span data-tr>Her altyazı satırının başına uzun wiki özeti yapıştırmak yerel modelleri yavaşlatır veya özetin ekrana çevrilmesine yol açar. GroundWiki ise yalnızca o an konuşan iki karakterin kuralını sıfır gecikmeyle verir.</span>
+    </p>
+
+    <div class="compare-grid">
+      <div class="cmp-card bad">
+        <span class="status-pill pill-bad" data-en>[BLIND TRANSLATION] Without GroundWiki</span>
+        <span class="status-pill pill-bad" data-tr>[BAĞLAMSIZ] GroundWiki Olmadan</span>
+        <h3>
+          <span data-en>Sentence-by-Sentence Guessing</span>
+          <span data-tr>Cümleleri Hikayeden Kopuk Tahmin Eder</span>
+        </h3>
+
+        <div class="ex-item">
+          <span class="ex-label" data-en>Example 1 · Spoken Pronoun Ambiguity</span>
+          <span class="ex-label" data-tr>Örnek 1 · Seste Eşsesli Zamir (tā)</span>
+          <div class="ex-src">"Lady Valeria blocked Kaelen's blade. Tā smiled coldly."</div>
+          <div class="ex-bad">
+            <span data-en>→ Output: "...He smiled coldly." (Guessed wrong gender)</span>
+            <span data-tr>→ Çıktı: "...Adam soğukça gülümsedi." (Yanlış cinsiyet tahmini)</span>
+          </div>
+        </div>
+
+        <div class="ex-item">
+          <span class="ex-label" data-en>Example 2 · Social Hierarchy &amp; Tone</span>
+          <span class="ex-label" data-tr>Örnek 2 · Saygı &amp; Hitap Hiyerarşisi</span>
+          <div class="ex-src">
+            <span data-en>Disciple Kaelen speaking to Mentor Orion: "Elder, you must rest."</span>
+            <span data-tr>Çırak Kaelen, Hocası Orion ile konuşuyor: "Elder, you must rest."</span>
+          </div>
+          <div class="ex-bad">
+            <span data-en>→ Output: "Old man, you (informal) should rest." (Wrong tone)</span>
+            <span data-tr>→ Çıktı: "Yaşlı adam, sen dinlenmelisin." (Hatalı kaba hitap)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmp-card good">
+        <span class="status-pill pill-good" data-en>[CONTEXT-AWARE] With GroundWiki</span>
+        <span class="status-pill pill-good" data-tr>[BAĞLAM FARKINDALI] GroundWiki İle</span>
+        <h3>
+          <span data-en>Character-Aware Precision</span>
+          <span data-tr>Kim Kiminle Konuşuyor Bilerek Çevirir</span>
+        </h3>
+
+        <div class="ex-item">
+          <span class="ex-label" data-en>Example 1 · Active Scene Spotlight</span>
+          <span class="ex-label" data-tr>Örnek 1 · Aktif Sahne Takibi</span>
+          <div class="ex-src">"Lady Valeria blocked Kaelen's blade. Tā smiled coldly."</div>
+          <div class="ex-good">
+            <span data-en>→ Output: "...She [Lady Valeria] smiled coldly." (Female gender locked)</span>
+            <span data-tr>→ Çıktı: "...Lady Valeria soğukça gülümsedi." (Kadın zamiri doğrulandı)</span>
+          </div>
+        </div>
+
+        <div class="ex-item">
+          <span class="ex-label" data-en>Example 2 · Directed Formality &amp; Glossary</span>
+          <span class="ex-label" data-tr>Örnek 2 · Yönlü Hitap &amp; Ünvan Kuralı</span>
+          <div class="ex-src">
+            <span data-en>Rule: kaelen → master_orion (tr_pronoun: "siz", Elder → "Üstat Dede")</span>
+            <span data-tr>Kural: kaelen → master_orion (hitap: "siz", Elder → "Üstat Dede")</span>
+          </div>
+          <div class="ex-good">
+            <span data-en>→ Output: "Üstat Dede, siz dinlenmelisiniz." (Proper honorific &amp; respect)</span>
+            <span data-tr>→ Çıktı: "Üstat Dede, siz dinlenmelisiniz." (Doğru saygı ve ünvan)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: How It Works in 3 Steps -->
+  <section id="how-it-works" class="spec-block container">
+    <span class="sec-kicker">
+      <span data-en>02 · Simple 3-Step Architecture</span>
+      <span data-tr>02 · 3 Adımda Nasıl Çalışır?</span>
+    </span>
+    <h2 class="serif-h2">
+      <span data-en>How GroundWiki Works</span>
+      <span data-tr>Çalışma Mantığı: Tanımla, Derle, Anında Kullan</span>
+    </h2>
+    <p class="sub-p">
+      <span data-en>You never draw coordinates by hand and you never run slow vector-database searches during gameplay or video playback.</span>
+      <span data-tr>Elle koordinat girmeniz veya oyun/video sırasında yavaş vektör veritabanı aramaları çalıştırmanız gerekmez.</span>
+    </p>
+
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-num">STEP 01 // .wiki.json</span>
+        <h3>
+          <span data-en>List Characters &amp; Relationships</span>
+          <span data-tr>Karakterleri ve İlişkileri Yazın</span>
+        </h3>
+        <p>
+          <span data-en>Write a clean JSON file listing character names, genders, nicknames, and who respects or rivals whom (e.g., Kaelen → Master Orion: "siz").</span>
+          <span data-tr>Okunabilir bir JSON dosyasında karakterlerin adını, cinsiyetini, lakaplarını ve kimin kime "sen/siz" dediğini tanımlayın.</span>
+        </p>
+      </article>
+
+      <article class="step-card">
+        <span class="step-num">STEP 02 // gwiki compile</span>
+        <h3>
+          <span data-en>Compile Once Offline</span>
+          <span data-tr>Tek Seferde Önceden Derleyin</span>
+        </h3>
+        <p>
+          <span data-en>The compiler converts all direct and indirect ties ("my mentor's rival") into a compact numeric table inside a &lt; 64 KB <code>.gwiki.json</code> file.</span>
+          <span data-tr>Derleyici, hem doğrudan hem de dolaylı bağları ("hocamın rakibi") önceden hesaplayıp 64 KB'ın altındaki <code>.gwiki.json</code> paketine sıkıştırır.</span>
+        </p>
+      </article>
+
+      <article class="step-card">
+        <span class="step-num">STEP 03 // 0 MB VRAM</span>
+        <h3>
+          <span data-en>Instant Lookup During Speech</span>
+          <span data-tr>Konuşma Anında Sıfır Gecikme</span>
+        </h3>
+        <p>
+          <span data-en>When a name is heard, GroundEar or a game engine updates the active cast in CPU cache in under 0.005 ms—picking the right pronoun and tone automatically.</span>
+          <span data-tr>Seste bir isim yakalandığında sistem CPU önbelleğinden 0.005 ms altında aktif karakterleri günceller; doğru zamir ve saygı eki anında seçilir.</span>
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 3: Interactive 2D Detective Pinboard -->
+  <section id="pinboard" class="spec-block container">
+    <span class="sec-kicker">
+      <span data-en>03 · Live Interactive Demo</span>
+      <span data-tr>03 · Canlı İnteraktif Örnek</span>
+    </span>
+    <h2 class="serif-h2">
+      <span data-en>2D Detective Relationship Pinboard</span>
+      <span data-tr>2D Dedektif İlişki Panosu</span>
+    </h2>
+    <p class="sub-p">
+      <span data-en>Click any dialogue scenario on the right to see what a blind translator gets wrong and how GroundWiki fixes it live. Drag character cards on the board to see automatic spring-force layout in action.</span>
+      <span data-tr>Sağdaki diyalog örneklerinden birine tıklayın; bağlamsız çevirinin nerede yanıldığını ve GroundWiki'nin bunu canlı olarak nasıl düzelttiğini görün. Soldaki karakter kartlarını fareyle sürükleyebilirsiniz.</span>
+    </p>
+
+    <div class="workspace">
+      <div class="canvas-card">
+        <div class="canvas-head">
+          <span>
+            <b style="color:var(--amber)">[CASE FILE]</b> Chronicles of the Star Realm (Azure Valley)
+          </span>
+          <span data-en>[Drag any character card]</span>
+          <span data-tr>[Karakter kartlarını sürükleyin]</span>
+        </div>
+
+        <canvas id="pinboardCanvas" width="700" height="410"></canvas>
+
+        <div class="string-legend">
+          <span><i class="line-swatch" style="background:#38bdf8"></i><span data-en>Blue: Respect ("Siz")</span><span data-tr>Mavi: Saygı ("Siz")</span></span>
+          <span><i class="line-swatch" style="background:#f59e0b"></i><span data-en>Gold: Close / Kinship ("Sen")</span><span data-tr>Sarı: Yakınlık ("Sen")</span></span>
+          <span><i class="line-swatch" style="background:#f43f5e"></i><span data-en>Red: Rival / Adversary</span><span data-tr>Kırmızı: Rakip / Düşman</span></span>
+          <span><i class="line-swatch" style="background:#78716c"></i><span data-en>Gray: Distant Stranger</span><span data-tr>Gri: Uzak Yabancı</span></span>
+        </div>
+      </div>
+
+      <div class="inspector">
+        <div class="insp-box">
+          <div class="insp-title">
+            <span><span data-en>1. Pick a Spoken Line to Simulate</span><span data-tr>1. Test Etmek İçin Bir Cümle Seçin</span></span>
+            <button onclick="resetScene()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-family:inherit;font-size:11px;">↺ Reset</button>
+          </div>
+          <div class="scene-btns">
+            <button class="scene-btn active" onclick="triggerScene(0, this)">
+              <span data-en>"Elder Orion, Kaelen awaits your command."</span>
+              <span data-tr>"Üstat Orion, Kaelen emrinizi bekliyor."</span>
+              <small data-en>Checks who speaks to whom (Respect: "siz")</small>
+              <small data-tr>Kimin kime hitap ettiğini kontrol eder (Saygı: "siz")</small>
+            </button>
+            <button class="scene-btn" onclick="triggerScene(1, this)">
+              <span data-en>"Lady Valeria blocked Kaelen's blade! Tā smiled coldly."</span>
+              <span data-tr>"Lady Valeria, Kaelen'in kılıcını durdurdu! Tā soğukça gülümsedi."</span>
+              <small data-en>Fixes ambiguous spoken pronoun "tā" (He vs. She)</small>
+              <small data-tr>Seste aynı olan "tā" zamirinin cinsiyetini çözer</small>
+            </button>
+            <button class="scene-btn" onclick="triggerScene(2, this)">
+              <span data-en>"Master Orion pondered the Blind Seer's prophecy."</span>
+              <span data-tr>"Usta Orion, Kör Kahin'in kehanetini düşündü."</span>
+              <small data-en>Indirect link: Orion knows Blind Seer through Kaelen</small>
+              <small data-tr>Dolaylı bağ: Orion, Kahin'i Kaelen üzerinden tanır</small>
+            </button>
+            <button class="scene-btn" onclick="triggerScene(3, this)">
+              <span data-en>"Scene Cut: Emperor Solaris enters the Solar Court."</span>
+              <span data-tr>"Sahne Değişimi: İmparator Solaris saraya girer."</span>
+              <small data-en>Old characters fade out automatically on scene change</small>
+              <small data-tr>Sahne değişince önceki karakterlerin ağırlığı otomatik azalır</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="insp-box">
+          <div class="insp-title">
+            <span data-en>2. Active Scene Focus</span>
+            <span data-tr>2. Aktif Sahne Odağı (Karakter Ağırlığı)</span>
+            <span style="color:var(--dim); font-size:10.5px;">w(t) = γ·w(t−1) + S[k,:]</span>
+          </div>
+          <div id="spotlightBars"></div>
+        </div>
+
+        <div class="resolution-readout" id="readoutBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Engineering Layer (Optional Deep Dive) -->
+  <section id="diffusion" class="spec-block container">
+    <span class="sec-kicker">
+      <span data-en>04 · Under the Hood (For Engineers)</span>
+      <span data-tr>04 · Arka Plan Mekanizması (Mühendisler İçin)</span>
+    </span>
+    <h2 class="serif-h2">
+      <span data-en>Indirect Connection Matrix</span>
+      <span data-tr>Dolaylı İlişki Yayılım Matrisi</span>
+    </h2>
+    <p class="sub-p">
+      <span data-en>Even if Master Orion and Blind Seer never met directly, both know Kaelen. The compiler pre-calculates these multi-hop links with <code>S = (I − αÃ)⁻¹</code> so runtime stays O(1). Slide <code>α</code> right to strengthen friend-of-friend awareness, or left to keep only direct links.</span>
+      <span data-tr>Örneğin Usta Orion ile Kör Kahin doğrudan tanışmıyor olsa bile ikisi de Kaelen'i tanır. Derleyici bu "arkadaşımın arkadaşı" bağlarını <code>S = (I − αÃ)⁻¹</code> formülüyle önceden hesaplar; böylece çalışma anında hiçbir döngü kurulmaz. Aşağıdaki <code>α</code> sürgüsünü sağa çekerek dolaylı bağların güçlenişini canlı görebilirsiniz.</span>
+    </p>
+
+    <div class="matrix-card">
+      <div class="slider-bar">
+        <label for="alphaSlider">
+          <span data-en>Spread Factor α =</span>
+          <span data-tr>Dolaylı Bağ Yayılımı α =</span>
+          <strong id="alphaVal" style="color:var(--amber)">0.50</strong>
+        </label>
+        <input type="range" id="alphaSlider" min="0.15" max="0.85" step="0.05" value="0.50" oninput="onAlphaChange(this.value)">
+        <span style="color:var(--muted)">Normalized row cap: Ã[i,:] = A[i,:] / max(1, ∑A[i,j])</span>
+      </div>
+      <table class="mat-table" id="matrixTable"></table>
+    </div>
+  </section>
+
+  <!-- Section 5: Official JSON Schemas -->
+  <section id="schemas" class="spec-block container">
+    <span class="sec-kicker">
+      <span data-en>05 · Open Schema Files</span>
+      <span data-tr>05 · Resmi JSON Şemaları</span>
+    </span>
+    <h2 class="serif-h2">
+      <span data-en>Official v1.0 JSON Schemas</span>
+      <span data-tr>Resmi v1.0 JSON Şema Standartları</span>
+    </h2>
+    <p class="sub-p">
+      <span data-en>Standard JSON Schema Draft 2020-12 definitions for automatic IDE validation and autocomplete when authoring or reading GroundWiki files.</span>
+      <span data-tr>Kod editörlerinde otomatik doğrulama ve tamamlama desteği sunan resmi JSON Schema Draft 2020-12 tanımları.</span>
+    </p>
+
+    <div class="schema-grid">
+      <div class="schema-card">
+        <h3>wiki.schema.json</h3>
+        <p>
+          <span data-en>Human-readable source format: story 5W1H metadata, characters, spoken triggers, and who-to-whom relationship rules.</span>
+          <span data-tr>İnsanların kolayca düzenlediği kaynak dosya: hikaye 5N1K bilgisi, karakterler, tetikleyici isimler ve yönlü ilişki kuralları.</span>
+        </p>
+        <a class="schema-link" href="schemas/v1/wiki.schema.json" target="_blank">schemas/v1/wiki.schema.json →</a>
+      </div>
+
+      <div class="schema-card">
+        <h3>compiled.schema.json</h3>
+        <p>
+          <span data-en>Ready-to-use runtime bundle: compact FP16 relationship matrix, fast trigger lookup index, and pronoun/honorific rules.</span>
+          <span data-tr>Uygulamaların doğrudan okuduğu derlenmiş paket: sıkıştırılmış ilişki matrisi, hızlı isim indeksi ve zamir/ünvan kuralları.</span>
+        </p>
+        <a class="schema-link" href="schemas/v1/compiled.schema.json" target="_blank">schemas/v1/compiled.schema.json →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quickstart -->
+  <section id="quickstart" class="spec-block container">
+    <span class="sec-kicker">
+      <span data-en>06 · Developer Quickstart</span>
+      <span data-tr>06 · Geliştirici Hızlı Başlangıç</span>
+    </span>
+    <h2 class="serif-h2">
+      <span data-en>Compile Your First Context File</span>
+      <span data-tr>İlk Bağlam Dosyanızı Derleyin</span>
+    </h2>
+    <p class="sub-p">
+      <span data-en>Install the lightweight MIT reference compiler (requires only <code>numpy</code>) to compile and inspect <code>.gwiki.json</code> bundles in Python:</span>
+      <span data-tr>Yalnızca <code>numpy</code> gerektiren hafif MIT referans derleyicisini kurarak kendi <code>.gwiki.json</code> paketinizi oluşturun:</span>
+    </p>
+    <pre class="codebox">git clone https://github.com/TunahanBasri/GroundWiki.git
+cd GroundWiki &amp;&amp; pip install -e .
+
+# Compile human-friendly wiki graph into closed-form synaptic bundle
+gwiki compile examples/fantasy_world.wiki.json -o examples/fantasy_world.gwiki.json
+gwiki inspect examples/fantasy_world.gwiki.json</pre>
+  </section>
+
+  <footer>
+    <div class="container foot-row">
+      <div>
+        <strong>GroundWiki Specification v1.0.0</strong> · Released under the MIT License · Authored by
+        <a href="../index.html" style="color:var(--text);text-decoration:underline;">Tunahan Basri</a>
+      </div>
+      <div style="display:flex; gap:18px;">
+        <a href="https://github.com/TunahanBasri/GroundWiki" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="../GroundEar/index.html">Target App: GroundEar</a>
+        <a href="../index.html">Developer Hub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentSceneIdx = 0;
+
+    function toggleLang() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-lang') === 'en' ? 'tr' : 'en';
+      html.setAttribute('data-lang', next);
+      html.setAttribute('lang', next);
+      document.getElementById('langBtn').textContent = next === 'en' ? 'TR' : 'EN';
+      renderReadout();
+    }
+
+    const ENTITIES = [
+      { id: 'kaelen', label: 'Kaelen', role: 'Protagonist', gender: 'Male', color: '#10b981' },
+      { id: 'master_orion', label: 'Master Orion', role: 'Mentor', gender: 'Male', color: '#38bdf8' },
+      { id: 'blind_seer', label: 'Blind Seer', role: 'Oracle', gender: 'Male', color: '#a855f7' },
+      { id: 'lady_valeria', label: 'Lady Valeria', role: 'Rival', gender: 'Female', color: '#f43f5e' },
+      { id: 'emperor_solaris', label: 'Emperor Solaris', role: 'Sovereign', gender: 'Male', color: '#f59e0b' }
+    ];
+
+    const LINKS = [
+      { from: 0, to: 1, strength: 0.90, color: '#38bdf8', label: 'siz · Üstat Dede' },
+      { from: 1, to: 0, strength: 0.90, color: '#f59e0b', label: 'sen · Kinship' },
+      { from: 0, to: 2, strength: 0.85, color: '#38bdf8', label: 'siz · Respect' },
+      { from: 0, to: 3, strength: 0.60, color: '#f43f5e', label: 'sen · Rival' },
+      { from: 4, to: 1, strength: 0.05, color: '#78716c', label: 'Stranger (0.05)' }
+    ];
+
+    let alphaGlobal = 0.50;
+    let synapticMatrix = [];
+    let sceneVec = [0, 0, 0, 0, 0];
+    let activeEdgePair = [0, 1];
+    let activeNodes = new Set([0, 1]);
+
+    function computeSynapticMatrix(alpha) {
+      const n = ENTITIES.length;
+      const A = Array.from({ length: n }, () => Array(n).fill(0));
+      LINKS.forEach(l => { A[l.from][l.to] = Math.max(A[l.from][l.to], l.strength); });
+
+      const Atilde = A.map(row => {
+        const s = row.reduce((a, b) => a + b, 0);
+        const denom = Math.max(1.0, s);
+        return row.map(v => v / denom);
+      });
+
+      const aug = Array.from({ length: n }, (_, i) => {
+        const row = Array(2 * n).fill(0);
+        for (let j = 0; j < n; j++) {
+          row[j] = (i === j ? 1 : 0) - alpha * Atilde[i][j];
+        }
+        row[n + i] = 1;
+        return row;
+      });
+
+      for (let col = 0; col < n; col++) {
+        let pivot = col;
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(aug[r][col]) > Math.abs(aug[pivot][col])) pivot = r;
+        }
+        [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
+        const div = aug[col][col];
+        for (let j = 0; j < 2 * n; j++) aug[col][j] /= div;
+        for (let r = 0; r < n; r++) {
+          if (r !== col) {
+            const factor = aug[r][col];
+            for (let j = 0; j < 2 * n; j++) aug[r][j] -= factor * aug[col][j];
+          }
+        }
+      }
+
+      const Sraw = aug.map(row => row.slice(n));
+      return Sraw.map((row, i) => row.map(v => +(v / Sraw[i][i]).toFixed(4)));
+    }
+
+    function renderMatrixTable() {
+      const tbl = document.getElementById('matrixTable');
+      let html = '<thead><tr><th>Entity (i → j)</th>' + ENTITIES.map(e => `<th>${e.id}</th>`).join('') + '</tr></thead><tbody>';
+      synapticMatrix.forEach((row, i) => {
+        html += `<tr><td>${ENTITIES[i].id}</td>` + row.map((v, j) => {
+          const bg = i === j ? 'rgba(245,158,11,0.12)' : (v > 0.05 ? `rgba(16,185,129,${Math.min(0.35, v)})` : 'transparent');
+          return `<td style="background:${bg}">${v.toFixed(4)}</td>`;
+        }).join('') + '</tr>';
+      });
+      html += '</tbody>';
+      tbl.innerHTML = html;
+    }
+
+    function renderSpotlightBars() {
+      const maxVal = Math.max(1.0, ...sceneVec);
+      const wrap = document.getElementById('spotlightBars');
+      wrap.innerHTML = ENTITIES.map((e, i) => {
+        const pct = Math.min(100, (sceneVec[i] / maxVal) * 100);
+        return `<div class="bar-row">
+          <span style="color:${activeNodes.has(i) ? '#fafaf9' : '#a8a29e'}">${e.label}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+          <span style="text-align:right">${sceneVec[i].toFixed(2)}</span>
+        </div>`;
+      }).join('');
+    }
+
+    const SCENES = [
+      {
+        indices: [0, 1],
+        edge: [0, 1],
+        en: `<div><span class="tag-raw">[BLIND MT]</span>"Old man Orion, Kaelen awaits your (informal) order."</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>"Üstat Dede Orion, Kaelen emrinizi (<code>siz</code>) bekliyor."</div>
+             <div><span class="tag-why">[WHY]</span>Rule <code>0→1</code> knows disciple Kaelen addresses Mentor Orion formally (<code>siz</code>) and maps "Elder" → "Üstat Dede".</div>`,
+        tr: `<div><span class="tag-raw">[HAM ÇEVİRİ]</span>"Yaşlı Orion, Kaelen senin emrini bekliyor."</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>"Üstat Dede Orion, Kaelen emrinizi (<code>siz</code>) bekliyor."</div>
+             <div><span class="tag-why">[NEDEN]</span><code>0→1</code> kuralı çırak Kaelen'in hocasına <code>siz</code> diye hitap ettiğini ve "Elder" kelimesinin "Üstat Dede" olduğunu bilir.</div>`
+      },
+      {
+        indices: [3, 0],
+        edge: [0, 3],
+        en: `<div><span class="tag-raw">[BLIND MT]</span>"...He smiled coldly." (Guessed wrong gender for spoken "tā")</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>"...She [Lady Valeria] smiled coldly." (Female locked)</div>
+             <div><span class="tag-why">[WHY]</span>Speaker Kaelen is excluded; dominant active target in scene vector is Lady Valeria (Female) with tone <code>red_rival</code>.</div>`,
+        tr: `<div><span class="tag-raw">[HAM ÇEVİRİ]</span>"...O (erkek) soğukça gülümsedi." (Seste eşsesli "tā" yanlış tahmin edildi)</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>"...Lady Valeria soğukça gülümsedi." (Kadın özne kilitlendi)</div>
+             <div><span class="tag-why">[NEDEN]</span>Konuşan Kaelen hariç tutulduğunda sahne vektöründeki baskın hedef Lady Valeria (Kadın) olarak seçilir.</div>`
+      },
+      {
+        indices: [1, 2],
+        edge: [0, 2],
+        en: `<div><span class="tag-raw">[BLIND MT]</span>Treats "Blind Seer" as an unknown random character.</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>Pre-compiled weight <code>S[1,2] = 0.0814</code> activates Seer context automatically.</div>
+             <div><span class="tag-why">[WHY]</span>Orion has no direct link to Blind Seer, yet <code>gwiki compile</code> discovered the 2-hop connection via Kaelen ahead of time (0 loops at runtime).</div>`,
+        tr: `<div><span class="tag-raw">[HAM ÇEVİRİ]</span>"Kör Kahin" ismini hikayeden kopuk, rastgele bir kelime sanır.</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>Derlenmiş <code>S[1,2] = 0.0814</code> ağırlığıyla Kahin bağlamı anında yüklenir.</div>
+             <div><span class="tag-why">[NEDEN]</span>Orion ile Kör Kahin arasında doğrudan bağ olmasa bile derleyici Kaelen üzerinden 2 adımlı bağlantıyı önceden bulmuştur (sıfır döngü).</div>`
+      },
+      {
+        indices: [4],
+        edge: [4, 1],
+        en: `<div><span class="tag-raw">[BLIND MT]</span>Sticks to old valley characters or mixes up Emperor's status.</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>Prior cast decays by <code>γ = 0.70</code>; <b>Emperor Solaris</b> takes spotlight.</div>
+             <div><span class="tag-why">[WHY]</span>Every new scene line fades older characters smoothly without erasing weak acquaintance ties (<code>0.0274</code> preserved).</div>`,
+        tr: `<div><span class="tag-raw">[HAM ÇEVİRİ]</span>Önceki sahnedeki karakterlere takılıp kalır veya ünvanları karıştırır.</div>
+             <div><span class="tag-fix">[GROUNDWIKI]</span>Önceki karakterler <code>γ = 0.70</code> oranında sönümlenir; <b>İmparator Solaris</b> öne çıkar.</div>
+             <div><span class="tag-why">[NEDEN]</span>Sahne değiştiğinde eski kadro yumuşakça geri çekilir; zayıf tanışıklık bağları (<code>0.0274</code>) ise silinmeden korunur.</div>`
+      }
+    ];
+
+    function renderReadout() {
+      const lang = document.documentElement.getAttribute('data-lang') === 'tr' ? 'tr' : 'en';
+      document.getElementById('readoutBox').innerHTML = SCENES[currentSceneIdx][lang];
+    }
+
+    function triggerScene(idx, btnEl) {
+      currentSceneIdx = idx;
+      document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const sc = SCENES[idx];
+      sceneVec = sceneVec.map(v => v * 0.70);
+      sc.indices.forEach(k => {
+        for (let j = 0; j < ENTITIES.length; j++) {
+          sceneVec[j] += synapticMatrix[k][j];
+        }
+      });
+      activeNodes = new Set(sc.indices);
+      activeEdgePair = sc.edge;
+      renderReadout();
+      renderSpotlightBars();
+    }
+
+    function resetScene() {
+      sceneVec = [0, 0, 0, 0, 0];
+      triggerScene(0, document.querySelector('.scene-btn'));
+    }
+
+    function onAlphaChange(val) {
+      alphaGlobal = parseFloat(val);
+      document.getElementById('alphaVal').textContent = alphaGlobal.toFixed(2);
+      synapticMatrix = computeSynapticMatrix(alphaGlobal);
+      renderMatrixTable();
+    }
+
+    const canvas = document.getElementById('pinboardCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const nodes = [
+      { x: 240, y: 195, vx: 0, vy: 0 },
+      { x: 430, y: 145, vx: 0, vy: 0 },
+      { x: 385, y: 300, vx: 0, vy: 0 },
+      { x: 155, y: 305, vx: 0, vy: 0 },
+      { x: 575, y: 255, vx: 0, vy: 0 }
+    ];
+    let draggedNode = null;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        canvas.width = rect.width;
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    canvas.addEventListener('pointerdown', e => {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+      for (let i = 0; i < nodes.length; i++) {
+        if (Math.hypot(nodes[i].x - mx, nodes[i].y - my) < 42) {
+          draggedNode = i;
+          canvas.setPointerCapture(e.pointerId);
+          break;
+        }
+      }
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (draggedNode !== null) {
+        const r = canvas.getBoundingClientRect();
+        nodes[draggedNode].x = Math.max(55, Math.min(canvas.width - 55, e.clientX - r.left));
+        nodes[draggedNode].y = Math.max(40, Math.min(canvas.height - 40, e.clientY - r.top));
+        nodes[draggedNode].vx = 0;
+        nodes[draggedNode].vy = 0;
+      }
+    });
+    canvas.addEventListener('pointerup', () => { draggedNode = null; });
+
+    function stepPhysics() {
+      const W = canvas.width;
+      const H = canvas.height;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          let dx = nodes[i].x - nodes[j].x;
+          let dy = nodes[i].y - nodes[j].y;
+          let dist = Math.max(40, Math.hypot(dx, dy));
+          let force = 5200 / (dist * dist);
+          let fx = (dx / dist) * force;
+          let fy = (dy / dist) * force;
+          if (draggedNode !== i) { nodes[i].vx += fx; nodes[i].vy += fy; }
+          if (draggedNode !== j) { nodes[j].vx -= fx; nodes[j].vy -= fy; }
+        }
+      }
+      LINKS.forEach(l => {
+        const a = nodes[l.from];
+        const b = nodes[l.to];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let dist = Math.max(20, Math.hypot(dx, dy));
+        const ideal = l.strength > 0.5 ? 165 : 255;
+        const k = 0.0045 * (0.25 + l.strength);
+        let f = (dist - ideal) * k;
+        let fx = (dx / dist) * f;
+        let fy = (dy / dist) * f;
+        if (draggedNode !== l.from) { a.vx += fx; a.vy += fy; }
+        if (draggedNode !== l.to) { b.vx -= fx; b.vy -= fy; }
+      });
+      nodes.forEach((n, idx) => {
+        if (draggedNode === idx) return;
+        n.vx += (W * 0.48 - n.x) * 0.0009;
+        n.vy += (H * 0.50 - n.y) * 0.0009;
+        n.vx *= 0.86;
+        n.vy *= 0.86;
+        n.x = Math.max(65, Math.min(W - 65, n.x + n.vx));
+        n.y = Math.max(42, Math.min(H - 42, n.y + n.vy));
+      });
+    }
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      LINKS.forEach(l => {
+        const a = nodes[l.from];
+        const b = nodes[l.to];
+        const isHi = (activeEdgePair[0] === l.from && activeEdgePair[1] === l.to) ||
+                     (activeEdgePair[1] === l.from && activeEdgePair[0] === l.to);
+
+        ctx.save();
+        ctx.beginPath();
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 + (l.from > l.to ? 16 : -12);
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx, my, b.x, b.y);
+        ctx.strokeStyle = l.color;
+        ctx.globalAlpha = isHi ? 0.98 : 0.42;
+        ctx.lineWidth = isHi ? 3.2 : 1.6;
+        if (l.strength < 0.2) ctx.setLineDash([5, 5]);
+        if (isHi) {
+          ctx.shadowColor = l.color;
+          ctx.shadowBlur = 14;
+        }
+        ctx.stroke();
+
+        if (isHi) {
+          ctx.font = '600 11px "IBM Plex Mono", monospace';
+          const tw = ctx.measureText(l.label).width + 12;
+          ctx.fillStyle = '#0b0a09';
+          ctx.fillRect(mx - tw / 2, my - 10, tw, 19);
+          ctx.strokeStyle = l.color;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(mx - tw / 2, my - 10, tw, 19);
+          ctx.fillStyle = '#fafaf9';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(l.label, mx, my);
+        }
+        ctx.restore();
+      });
+
+      nodes.forEach((n, i) => {
+        const ent = ENTITIES[i];
+        const isAct = activeNodes.has(i);
+        const w = 118, h = 50;
+
+        ctx.save();
+        if (isAct) {
+          ctx.shadowColor = ent.color;
+          ctx.shadowBlur = 18;
+        }
+        ctx.fillStyle = '#181512';
+        ctx.strokeStyle = isAct ? ent.color : 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = isAct ? 2.2 : 1;
+        ctx.beginPath();
+        ctx.roundRect(n.x - w / 2, n.y - h / 2, w, h, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y - h / 2, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = ent.color;
+        ctx.fill();
+
+        ctx.fillStyle = '#fafaf9';
+        ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ent.label, n.x, n.y - 4);
+
+        ctx.fillStyle = '#a8a29e';
+        ctx.font = '500 10px "IBM Plex Mono", monospace';
+        ctx.fillText(`${ent.role} · ${ent.gender[0]}`, n.x, n.y + 12);
+        ctx.restore();
+      });
+
+      stepPhysics();
+      requestAnimationFrame(drawBoard);
+    }
+
+    synapticMatrix = computeSynapticMatrix(alphaGlobal);
+    renderMatrixTable();
+    resizeCanvas();
+    resetScene();
+    requestAnimationFrame(drawBoard);
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Redirecting — Tunahan Basri</title>
+  <script>
+    // Case-insensitive router for GitHub Pages project sites (/groundear -> /GroundEar/, /groundwiki -> /GroundWiki/)
+    (function () {
+      var path = window.location.pathname || '/';
+      var lower = path.toLowerCase();
+      var routes = {
+        '/groundear': '/GroundEar/',
+        '/ground-ear': '/GroundEar/',
+        '/groundwiki': '/GroundWiki/',
+        '/ground-wiki': '/GroundWiki/',
+        '/bt-dualboot-tools': '/BT-DualBoot-Tools/',
+        '/bt-dualboot': '/BT-DualBoot-Tools/',
+        '/touchpainted': '/touchpainted/'
+      };
+      for (var key in routes) {
+        if (lower === key || lower === key + '/' || lower.indexOf(key + '/') === 0) {
+          var rest = path.slice(key.length).replace(/^\/+/, '');
+          var target = routes[key] + rest + window.location.search + window.location.hash;
+          if (target !== path) {
+            window.location.replace(target);
+            return;
+          }
+        }
+      }
+    })();
+  </script>
+  <style>
+    body {
+      background: #09090b;
+      color: #fafafa;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+    }
+    a { color: #00f0ff; text-decoration: none; margin: 0 12px; font-weight: 600; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1 style="font-size:24px;margin-bottom:10px;">404 — Page Not Found</h1>
+    <p style="color:#a1a1aa;margin-bottom:20px;">Available project endpoints:</p>
+    <div>
+      <a href="/GroundEar/">/GroundEar</a>
+      <a href="/GroundWiki/">/GroundWiki</a>
+      <a href="/BT-DualBoot-Tools/">/BT-DualBoot-Tools</a>
+      <a href="/touchpainted/">/touchpainted</a>
+      <a href="/">/Index</a>
+    </div>
+  </div>
+</body>
+</html>

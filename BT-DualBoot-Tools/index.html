@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BT-DualBoot-Tools — Sync Bluetooth Pairing Keys Between Windows &amp; Linux Dual Boot</title>
+  <meta name="description" content="Zero-dependency MIT tool that synchronizes Bluetooth Link Keys between Windows and Linux (BlueZ) so mice, keyboards, and headphones auto-connect on both OSes.">
+  <meta name="keywords" content="BT-DualBoot-Tools, dual boot bluetooth sync, Windows Linux bluetooth key sync, BlueZ LinkKey Windows registry, stop re-pairing bluetooth dual boot">
+  <link rel="canonical" href="https://tunahanbasri.github.io/BT-DualBoot-Tools/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BT-DualBoot-Tools">
+<meta property="og:title" content="BT-DualBoot-Tools — Sync Bluetooth Pairing Keys Between Windows &amp; Linux Dual Boot">
+<meta property="og:description" content="Zero-dependency MIT tool that synchronizes Bluetooth Link Keys between Windows and Linux (BlueZ) so mice, keyboards, and headphones auto-connect on both OSes.">
+<meta property="og:url" content="https://tunahanbasri.github.io/BT-DualBoot-Tools/">
+<meta property="og:image" content="https://tunahanbasri.github.io/BT-DualBoot-Tools/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BT-DualBoot-Tools — Sync Bluetooth Pairing Keys Between Windows &amp; Linux Dual Boot">
+<meta name="twitter:description" content="Zero-dependency MIT tool that synchronizes Bluetooth Link Keys between Windows and Linux (BlueZ) so mice, keyboards, and headphones auto-connect on both OSes.">
+<meta name="twitter:image" content="https://tunahanbasri.github.io/BT-DualBoot-Tools/assets/og.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b0a'/%3E%3Cpolyline points='22 22 42 42 32 52 32 12 42 22 22 42' fill='none' stroke='%2310b981' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+          
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "BT-DualBoot-Tools",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11, Linux",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://tunahanbasri.github.io/BT-DualBoot-Tools/",
+    "downloadUrl": "https://github.com/TunahanBasri/BT-DualBoot-Tools/releases/latest",
+    "author": {
+      "@type": "Person",
+      "name": "Tunahan Basri",
+      "url": "https://tunahanbasri.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Zero-dependency Python utility that synchronizes Bluetooth pairing Link Keys between Windows and Linux BlueZ on dual-boot machines."
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #070b0a;
+      --surface: #0e1513;
+      --card: rgba(16, 25, 22, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-em: rgba(16, 185, 129, 0.34);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --rose: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 6%, rgba(16, 185, 129, 0.09), transparent 36%),
+        radial-gradient(circle at 84% 10%, rgba(56, 189, 248, 0.07), transparent 38%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(7, 11, 10, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+    }
+    .brand-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--border-em);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-ico svg { width: 18px; height: 18px; }
+    .ver-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--border-em);
+      color: #34d399;
+    }
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-lang {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+    }
+    .btn-sm-cta {
+      background: linear-gradient(135deg, #10b981, #38bdf8);
+      color: #04100d;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 8px;
+    }
+
+    .hero {
+      padding: 52px 0 42px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--border-em);
+      color: #34d399;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+      max-width: 860px;
+      margin: 0 auto 18px;
+    }
+    .hero p.lead {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 24px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #38bdf8);
+      color: #03120e;
+      font-weight: 800;
+      font-size: 14.5px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 22px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14.5px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--emerald); }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    section.block { padding: 54px 0; border-top: 1px solid var(--border); }
+    .sec-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--emerald);
+      margin-bottom: 8px;
+      display: block;
+    }
+    h2.sec-h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(26px, 3.2vw, 34px);
+      margin-bottom: 12px;
+    }
+    .sec-p { color: var(--muted); max-width: 760px; margin-bottom: 26px; }
+
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+    .cmp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .cmp-card.bad { border-color: rgba(244, 63, 94, 0.3); }
+    .cmp-card.good { border-color: var(--border-em); }
+    .pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+    }
+    .pill-bad { background: rgba(244, 63, 94, 0.14); color: #fda4af; }
+    .pill-good { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+    .cmp-card h3 { font-size: 18px; margin-bottom: 10px; }
+    .cmp-card p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .key-box {
+      background: #060908;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #d4d4d8;
+      line-height: 1.7;
+    }
+
+    /* Interactive 4-Step Walkthrough Terminal */
+    .try-shell {
+      background: #0a100e;
+      border: 1px solid var(--border-em);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .step-tab {
+      background: #0f1715;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--dim);
+      text-align: left;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .step-tab.active {
+      border-color: var(--sky);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.09);
+    }
+    .step-tab.done {
+      border-color: var(--border-em);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .try-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .try-stage {
+      background: #060908;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .try-stage h3 { font-size: 18px; margin-bottom: 6px; }
+    .try-stage p { font-size: 14px; color: var(--muted); }
+    .try-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn-sim {
+      background: linear-gradient(135deg, #10b981, #38bdf8);
+      color: #03120e;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-sim-ghost {
+      background: #101916;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .btn-sim-ghost:hover { border-color: var(--sky); }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .key-input {
+      flex: 1;
+      min-width: 240px;
+      background: #0c1311;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .key-input:focus { border-color: var(--sky); }
+    .key-input.ok { border-color: var(--emerald); }
+    .key-input.err { border-color: var(--rose); }
+    .match-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      min-height: 20px;
+    }
+    .match-status.ok { color: #6ee7b7; }
+    .match-status.err { color: #fda4af; }
+    .match-status.neutral { color: var(--muted); }
+
+    .try-preview {
+      background: #050807;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pv-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--dim);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .pv-code {
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.55;
+      color: #a7f3d0;
+    }
+    .pv-badge-ok { color: #34d399; }
+    .pv-badge-warn { color: #fbbf24; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .step-idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--sky);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .step-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .step-card p { font-size: 14px; color: var(--muted); }
+
+    pre.codebox {
+      background: #060908;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .manual-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .manual-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-em);
+      color: #6ee7b7;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+
+    html[data-lang="en"] [data-tr] { display: none !important; }
+    html[data-lang="tr"] [data-en] { display: none !important; }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .try-grid { grid-template-columns: 1fr; }
+    }
+  
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .stepper .arrow { color: var(--dim); font-size: 13px; }
+    .os-chip { display: inline-block; font: 600 10px/1 monospace; letter-spacing: .06em; padding: 4px 7px; border-radius: 5px; margin-right: 8px; vertical-align: middle; }
+    .os-chip.lin { background: rgba(250,204,21,.14); color: #facc15; border: 1px solid rgba(250,204,21,.35); }
+    .os-chip.win { background: rgba(56,189,248,.14); color: #38bdf8; border: 1px solid rgba(56,189,248,.35); }
+    .os-chip.any { background: rgba(255,255,255,.07); color: var(--muted); border: 1px solid var(--border); }
+    .how-list { margin: 10px 0 12px; padding-left: 20px; color: var(--muted); line-height: 1.7; font-size: 14px; }
+    .how-list b { color: var(--text); }
+    .cmd { display: block; margin: 8px 0; padding: 9px 12px; border-radius: 8px; background: #05080c; border: 1px solid var(--border); font: 13px monospace; color: #a7f3d0; white-space: pre-wrap; word-break: break-all; }
+    .callout { margin: 12px 0; padding: 11px 13px; border-radius: 10px; font-size: 13px; line-height: 1.55; border: 1px solid; }
+    .callout.key { background: rgba(16,185,129,.08); border-color: rgba(16,185,129,.4); color: #d1fae5; }
+    .callout.warn { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.4); color: #fde68a; }
+    .method-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .method { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font: 13px inherit; }
+    .method.on { border-color: #10b981; color: var(--text); }
+    .term { margin-top: 10px; padding: 12px; border-radius: 8px; background: #05080c; border: 1px solid var(--border); font: 12.5px/1.6 monospace; color: #d1d5db; white-space: pre-wrap; }
+    .term .ok { color: #34d399; } .term .dim { color: #6b7280; }
+      .hl { background: rgba(16,185,129,.28); color: #6ee7b7; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .callout.ok { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.5); color: #d1fae5; }
+    .callout.info { background: rgba(56,189,248,.07); border-color: rgba(56,189,248,.35); color: #e0f2fe; }
+    .faq-title { margin: 14px 0 4px; font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6.5 6.5 17.5 17.5 12 22 12 2 17.5 6.5 6.5 17.5"/>
+          </svg>
+        </span>
+        <span>BT-DualBoot-Tools</span>
+        <span class="ver-pill">v1.0.0</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#problem"><span data-en>Problem</span><span data-tr>Sorun &amp; Çözüm</span></a>
+        <a href="#try"><span data-en>Try Demo</span><span data-tr>Canlı Dene</span></a>
+        <a href="#workflow"><span data-en>How It Works</span><span data-tr>Nasıl Çalışır?</span></a>
+        <a href="#quickstart"><span data-en>Quickstart</span><span data-tr>Kurulum</span></a>
+        <a href="https://github.com/TunahanBasri/BT-DualBoot-Tools" target="_blank" rel="noopener">GitHub</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <a class="btn-sm-cta" href="https://github.com/TunahanBasri/BT-DualBoot-Tools/releases/latest" target="_blank" rel="noopener">
+          <span data-en>Download</span><span data-tr>İndir</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div class="eyebrow">
+      <span data-en>WINDOWS &amp; LINUX DUAL-BOOT · MIT LICENSE</span>
+      <span data-tr>WİNDOWS &amp; LİNUX DUAL-BOOT · MIT LİSANSI</span>
+    </div>
+    <h1>
+      <span data-en>Stop re-pairing Bluetooth on Windows &amp; Linux dual-boot.</span>
+      <span data-tr>Windows ve Linux arasında Bluetooth eşleştirmeyi unutun.</span>
+    </h1>
+    <p class="lead">
+      <span data-en>Synchronizes cryptographic Bluetooth Link Keys between Windows and Linux (BlueZ) so your wireless mouse, keyboard, and headphones connect automatically on both operating systems.</span>
+      <span data-tr>Windows ve Linux (BlueZ) arasındaki şifreli Bluetooth eşleşme anahtarlarını (Link Key) senkronize eder; işletim sistemi değiştirdiğinizde kulaklık, fare ve klavyeniz her iki sistemde de otomatik bağlanır.</span>
+    </p>
+    <div class="cta-row">
+      <a class="btn-primary" href="https://github.com/TunahanBasri/BT-DualBoot-Tools/releases/latest" target="_blank" rel="noopener">
+        <span data-en>Download v1.0.0 (GitHub) →</span>
+        <span data-tr>v1.0.0 İndir (GitHub) →</span>
+      </a>
+      <a class="btn-secondary" href="#try">
+        <span data-en>Try Interactive Flow →</span>
+        <span data-tr>Adım Adım Canlı Dene →</span>
+      </a>
+    </div>
+    <div class="trust-strip">
+      <span>Zero Dependencies</span>
+      <span>Python 3.8+</span>
+      <span>30 Tests Passed</span>
+      <span>MIT License</span>
+    </div>
+  </header>
+
+  <section id="problem" class="block container">
+    <span class="sec-tag"><span data-en>Why Devices Disconnect</span><span data-tr>Neden Kopma Yaşanır?</span></span>
+    <h2 class="sec-h2">
+      <span data-en>Same Bluetooth Hardware, Different Link Keys</span>
+      <span data-tr>Aynı Bluetooth Donanımı, Farklı Eşleşme Anahtarları</span>
+    </h2>
+    <p class="sec-p">
+      <span data-en>Your headphones store only one pairing key per MAC address. Pairing on Windows overwrites Linux's key, and pairing on Linux invalidates Windows.</span>
+      <span data-tr>Bluetooth cihazınız bilgisayarın MAC adresi için yalnızca tek bir şifre saklar. Windows'ta eşleştirdiğinizde Linux'un anahtarı geçersiz olur; Linux'ta eşleştirdiğinizde Windows bağlantısı kopar.</span>
+    </p>
+
+    <div class="cmp-grid">
+      <div class="cmp-card bad">
+        <span class="pill pill-bad" data-en>[WITHOUT SYNC] Key Mismatch</span>
+        <span class="pill pill-bad" data-tr>[EŞİTLEME YOK] Anahtar Çakışması</span>
+        <h3><span>Windows != Linux (BlueZ)</span></h3>
+        <p><span data-en>Each OS generates a different Link Key for the same MAC address, forcing manual re-pairing on every reboot.</span><span data-tr>İki işletim sistemi aynı donanım için farklı anahtarlar üretir ve her açılışta cihazı silip tekrar bağlamanız gerekir.</span></p>
+        <div class="key-box">
+          Linux BlueZ      : 4A91...0F22 (Overwritten)<br>
+          Windows Registry : 7D02...D812 (Latest)<br>
+          Result           : Linux fails to connect
+        </div>
+      </div>
+
+      <div class="cmp-card good">
+        <span class="pill pill-good" data-en>[WITH BT-DUALBOOT-TOOLS] Synchronized</span>
+        <span class="pill pill-good" data-tr>[BT-DUALBOOT-TOOLS İLE] Senkronize</span>
+        <h3><span data-en>Identical Link Key on Both OSes</span><span data-tr>Her İki Sistemde Aynı Anahtar</span></h3>
+        <p><span data-en>Exports the active Windows Link Key to btkeys.json and writes it directly into your Linux BlueZ config.</span><span data-tr>En güncel Windows eşleşme anahtarını btkeys.json ile alır ve doğrudan Linux BlueZ yapılandırma dosyanıza yazar.</span></p>
+        <div class="key-box">
+          Windows Registry : 7D02...D812 (Active)<br>
+          Linux BlueZ      : 7D02...D812 (Synced)<br>
+          Result           : Windows == Linux (Auto-connect)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Pure-JS Walkthrough -->
+  <section id="try" class="block container">
+    <span class="sec-tag"><span data-en>Interactive Walkthrough</span><span data-tr>İnteraktif Rehber</span></span>
+    <h2 class="sec-h2">
+      <span data-en>Try the Linux → Windows → Linux Sync Flow</span>
+      <span data-tr>Kurulumu Adım Adım Canlı Deneyin</span>
+    </h2>
+    <p class="sec-p">
+      <span data-en>A guided, click-through version of the real procedure: install, pair in Linux, export from Windows, carry one file across, sync in Linux. Each step says which operating system you are in and exactly what to click or type.</span>
+      <span data-tr>Gerçek kurulumun adım adım tıklanabilir hali: kurulum, Linux'ta eşleştirme, Windows'tan dışa aktarma, tek dosyayı taşıma, Linux'ta eşitleme. Her adım hangi işletim sisteminde olduğunuzu ve tam olarak neye tıklayıp ne yazacağınızı söyler.</span>
+    </p>
+
+    <div class="try-shell">
+      <div class="stepper" id="stepper"></div>
+
+      <div class="try-grid">
+        <div class="try-stage" id="tryStage"></div>
+        <div class="try-preview">
+          <div class="pv-head">
+            <span id="pvFile">/var/lib/bluetooth/.../info</span>
+            <span id="pvBadge" class="pv-badge-warn">WAITING</span>
+          </div>
+          <pre class="pv-code" id="pvCode"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="block container">
+    <span class="sec-tag"><span data-en>Standard Operating Procedure</span><span data-tr>3 Adımda Gerçek Kurulum</span></span>
+    <h2 class="sec-h2"><span data-en>How It Works</span><span data-tr>Nasıl Çalışır?</span></h2>
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-idx">01 // LINUX (CREATE PROFILE)</span>
+        <h3><span data-en>Pair Once in Linux</span><span data-tr>Linux'ta 1 Kez Eşleştirin</span></h3>
+        <p><span data-en>Pair your Bluetooth device once in Linux so BlueZ creates the hardware profile at <code>/var/lib/bluetooth/&lt;ADAPTER&gt;/&lt;DEVICE&gt;/info</code>.</span><span data-tr>Cihazınızı ilk olarak Linux'ta eşleştirin; böylece BlueZ donanım klasörü ve <code>info</code> dosyası otomatik oluşur.</span></p>
+      </article>
+      <article class="step-card">
+        <span class="step-idx">02 // WINDOWS (EXPORT KEY)</span>
+        <h3><span data-en>Pair in Windows &amp; Export</span><span data-tr>Windows'ta Eşleştirin &amp; Dışa Aktarın</span></h3>
+        <p><span data-en>Reboot into Windows, pair the same device, and run <code>Export-Keys.bat</code> as Administrator to save the active Link Key to <code>btkeys.json</code>.</span><span data-tr>Windows'a geçip cihazı tekrar eşleştirin ve <code>Export-Keys.bat</code> dosyasını Yönetici olarak çalıştırıp <code>btkeys.json</code> dosyasını alın.</span></p>
+      </article>
+      <article class="step-card">
+        <span class="step-idx">03 // LINUX (SYNC BLUEZ)</span>
+        <h3><span data-en>Run sync.py in Linux</span><span data-tr>Linux'ta sync.py Çalıştırın</span></h3>
+        <p><span data-en>Transfer <code>btkeys.json</code> to Linux and run <code>sudo python3 sync.py</code>. Linux now shares the exact Windows Link Key—no more re-pairing.</span><span data-tr><code>btkeys.json</code> dosyasını Linux'a atıp <code>sudo python3 sync.py</code> komutunu çalıştırın. İki sistem artık aynı anahtarı paylaşır.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="quickstart" class="block container">
+    <span class="sec-tag"><span data-en>Quickstart &amp; Manuals</span><span data-tr>Hızlı Başlangıç &amp; Kılavuzlar</span></span>
+    <h2 class="sec-h2"><span data-en>Get Started in Seconds</span><span data-tr>Hemen Kullanmaya Başlayın</span></h2>
+    <pre class="codebox">git clone https://github.com/TunahanBasri/BT-DualBoot-Tools.git
+cd BT-DualBoot-Tools
+# 1. Pair in Linux -> 2. Pair in Windows &amp; run Export-Keys.bat -> 3. In Linux:
+sudo python3 sync.py btkeys.json</pre>
+    <div class="manual-links">
+      <a href="https://github.com/TunahanBasri/BT-DualBoot-Tools/blob/main/USER_MANUAL_EN.md" target="_blank" rel="noopener">English Operating Manual →</a>
+      <a href="https://github.com/TunahanBasri/BT-DualBoot-Tools/blob/main/KULLANIM_KILAVUZU.md" target="_blank" rel="noopener">Türkçe Kolay Kullanım Kılavuzu →</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-row">
+      <div><strong>BT-DualBoot-Tools v1.0.0</strong> · MIT License · <a href="../index.html" style="text-decoration:underline;color:var(--text);">Tunahan Basri</a></div>
+      <div style="display:flex;gap:18px;">
+        <a href="https://github.com/TunahanBasri/BT-DualBoot-Tools" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/TunahanBasri/BT-DualBoot-Tools/releases/latest" target="_blank" rel="noopener">Releases</a>
+        <a href="../index.html">Showcase</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const OLD_KEY = '4A910C22E7B841D390FA12BC6E550F22';
+    const NEW_KEY = '7D029F44C81A3E60B5217F9A04C3D812';
+    let cur = 0;
+    const done = [false, false, false, false, false, false];
+    let method = '';
+    let syncOut = false;
+    let faq = 0;
+    function hl(k) { return '<span class="hl">' + k + '</span>'; }
+    function setFaq(n) { faq = n; renderTry(); }
+
+    function T(en, tr) { return document.documentElement.getAttribute('data-lang') === 'tr' ? tr : en; }
+    function toggleLang() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-lang') === 'en' ? 'tr' : 'en';
+      html.setAttribute('data-lang', next);
+      html.setAttribute('lang', next);
+      document.getElementById('langBtn').textContent = next === 'en' ? 'TR' : 'EN';
+      renderTry();
+    }
+    function goStep(n) { cur = n; renderTry(); }
+    function finishStep(n) { done[n] = true; cur = Math.min(n + 1, 5); renderTry(); }
+    function pickMethod(m) { method = m; renderTry(); }
+    function restartTry() { for (let i = 0; i < 6; i++) done[i] = false; cur = 0; method = ''; syncOut = false; faq = 0; renderTry(); }
+    function runSync() {
+      const inp = document.getElementById('syncFile');
+      const st = document.getElementById('syncMsg');
+      const v = inp.value.trim().replace(/^["']|["']$/g, '');
+      if (!v) { st.className = 'match-status neutral'; st.textContent = T('Type or drop the file path, then press Run.', 'Dosya yolunu yazın veya sürükleyin, sonra Çalıştır\'a basın.'); return; }
+      if (!/btkeys\.json$/i.test(v)) { st.className = 'match-status err'; st.textContent = T('File not found. The file must be named btkeys.json.', 'Dosya bulunamadı. Dosya adı btkeys.json olmalı.'); return; }
+      syncOut = true; done[4] = true; renderTry();
+      setTimeout(function () { finishStep(4); }, 1800);
+    }
+    function dropSample() { const i = document.getElementById('syncFile'); if (i) { i.value = '/home/you/Downloads/btkeys.json'; } }
+
+    function renderTry() {
+      const tabs = [
+        ['any', T('Install', 'Kurulum')], ['lin', T('Pair', 'Eşleştir')], ['win', T('Export', 'Dışa Aktar')],
+        ['any', T('Transfer', 'Taşı')], ['lin', T('Sync', 'Eşitle')], ['any', T('Done', 'Bitti')]
+      ];
+      const osName = { any: 'ANY', lin: 'LINUX', win: 'WINDOWS' };
+      document.getElementById('stepper').innerHTML = tabs.map(function (t, i) {
+        return (i ? '<span class="arrow">→</span>' : '') +
+          '<button class="step-tab' + (i === cur ? ' active' : '') + (done[i] && i !== cur ? ' done' : '') + '" onclick="goStep(' + i + ')">' +
+          '<span class="os-chip ' + t[0] + '">' + osName[t[0]] + '</span>' + (i) + '. ' + t[1] + '</button>';
+      }).join('');
+
+      const stage = document.getElementById('tryStage');
+      const pvFile = document.getElementById('pvFile');
+      const pvBadge = document.getElementById('pvBadge');
+      const pvCode = document.getElementById('pvCode');
+      const next = function (label) { return '<button class="btn-sim" onclick="finishStep(' + cur + ')">' + label + '</button>'; };
+
+      if (cur === 0) {
+        stage.innerHTML = '<div><h3><span class="os-chip lin">LINUX</span><span class="os-chip win">WINDOWS</span>' + T('Step 0: Get the tool on both systems', 'Adım 0: Aracı iki sistemde de edinin') + '</h3>' +
+          '<ol class="how-list">' +
+          '<li><b>' + T('Windows:', 'Windows:') + '</b> ' + T('download the ZIP from the Releases page and extract it. You need the file <code>Export-Keys.bat</code> inside. Nothing to install.', 'Releases sayfasından ZIP\'i indirip çıkarın. İçindeki <code>Export-Keys.bat</code> dosyası yeterli. Kurulum gerekmez.') + '</li>' +
+          '<li><b>' + T('Linux:', 'Linux:') + '</b> ' + T('get the same folder and make sure Python 3.8+ exists:', 'Aynı klasörü alın ve Python 3.8+ olduğundan emin olun:') + '<code class="cmd">git clone https://github.com/TunahanBasri/BT-DualBoot-Tools.git\ncd BT-DualBoot-Tools\npython3 --version</code>' +
+          T('No pip packages are needed. If Python is missing, install it with your package manager (for example <code>sudo apt install python3</code>).', 'pip paketi gerekmez. Python yoksa paket yöneticinizle kurun (örn. <code>sudo apt install python3</code>).') + '</li></ol>' +
+          '<div class="callout warn">' + T('Needs a Bluetooth keyboard, mouse or headphones, plus Windows 10/11 (Administrator) and Linux with BlueZ 5.x (sudo).', 'Bluetooth klavye, fare veya kulaklık; Windows 10/11 (Yönetici) ve BlueZ 5.x\'li Linux (sudo) gerekir.') + '</div></div>' +
+          '<div class="try-actions">' + next(T('I have the tool → Step 1', 'Aracım hazır → Adım 1')) + '</div>';
+        pvFile.textContent = 'terminal (Linux)'; pvBadge.className = 'pv-badge-warn'; pvBadge.textContent = T('INSTALL', 'KURULUM');
+        pvCode.innerHTML = '$ git clone https://github.com/TunahanBasri/BT-DualBoot-Tools.git\n$ cd BT-DualBoot-Tools\n$ python3 --version\nPython 3.12.3';
+      } else if (cur === 1) {
+        stage.innerHTML = '<div><h3><span class="os-chip lin">LINUX</span>' + T('Step 1: Pair your device in Linux first', 'Adım 1: Önce cihazı Linux\'ta eşleştirin') + '</h3>' +
+          '<ol class="how-list"><li>' + T('Boot into <b>Linux</b>.', '<b>Linux</b>\'u açın.') + '</li>' +
+          '<li>' + T('Put the mouse/keyboard in pairing mode.', 'Fareyi/klavyeyi eşleştirme moduna alın.') + '</li>' +
+          '<li>' + T('Open <b>Settings → Bluetooth</b> and connect it. Do not remove the pairing later.', '<b>Ayarlar → Bluetooth</b>\'tan bağlayın. Eşleşmeyi sonra silmeyin.') + '</li></ol>' +
+          '<div class="callout warn">' + T('This must come first: Linux creates the device profile file that the tool edits later. Without it, sync fails.', 'Bu adım önce olmalı: Linux, aracın sonra düzenleyeceği cihaz profil dosyasını burada oluşturur. Yoksa eşitleme başarısız olur.') + '</div></div>' +
+          '<div class="try-actions">' + (done[1] ? next(T('Continue to Windows →', 'Windows\'a geç →')) : '<button class="btn-sim" onclick="done[1]=true;renderTry()">' + T('I paired it in Linux', 'Linux\'ta eşleştirdim') + '</button>') + '</div>';
+        pvFile.textContent = '/var/lib/bluetooth/<ADAPTER>/<DEVICE>/info';
+        pvBadge.className = done[1] ? 'pv-badge-ok' : 'pv-badge-warn'; pvBadge.textContent = done[1] ? T('CREATED', 'OLUŞTU') : T('PENDING', 'BEKLİYOR');
+        pvCode.innerHTML = done[1] ? '[General]\nName=Wireless Mouse\n\n[LinkKey]\nKey=' + hl(OLD_KEY) + '\n    ↑ ' + T('Linux key (goes stale after Windows pairing)', 'Linux anahtarı (Windows eşleşmesinden sonra geçersiz kalır)') : '# ' + T('Pair the device in Linux to create this file.', 'Bu dosyayı oluşturmak için cihazı Linux\'ta eşleştirin.');
+      } else if (cur === 2) {
+        stage.innerHTML = '<div><h3><span class="os-chip win">WINDOWS</span>' + T('Step 2: Pair again in Windows, then export', 'Adım 2: Windows\'ta tekrar eşleştirin, sonra dışa aktarın') + '</h3>' +
+          '<ol class="how-list"><li>' + T('Reboot into <b>Windows</b>.', '<b>Windows</b>\'a geçin.') + '</li>' +
+          '<li>' + T('Pairing mode again, then <b>Settings → Bluetooth &amp; devices</b> and connect. The device now stores a new key; the Linux one is invalid.', 'Tekrar eşleştirme modu, sonra <b>Ayarlar → Bluetooth ve cihazlar</b>\'dan bağlayın. Cihaz yeni anahtarı saklar; Linux\'taki geçersiz olur.') + '</li>' +
+          '<li>' + T('Open the tool folder, right-click <b>Export-Keys.bat</b> → <b>Run as administrator</b>.', 'Araç klasörünü açın, <b>Export-Keys.bat</b> dosyasına sağ tık → <b>Yönetici olarak çalıştır</b>.') + '</li></ol>' +
+          '<div class="callout key"><b>' + T('Which one is the password?', 'Şifre hangisi?') + '</b> ' + T('The <code>link_key</code> (32 hex characters) inside <code>btkeys.json</code>. You never type it by hand; the file carries it to Linux.', '<code>btkeys.json</code> içindeki <code>link_key</code> (32 karakterlik hex). Elle yazmazsınız; dosya onu Linux\'a taşır.') + '</div></div>' +
+          '<div class="try-actions">' + (done[2] ? next(T('Continue to transfer →', 'Taşımaya geç →')) : '<button class="btn-sim" onclick="done[2]=true;renderTry()">' + T('Run Export-Keys.bat as admin', 'Export-Keys.bat\'ı yönetici çalıştır') + '</button>') + '</div>';
+        pvFile.textContent = done[2] ? 'btkeys.json' : 'Export-Keys.bat';
+        pvBadge.className = done[2] ? 'pv-badge-ok' : 'pv-badge-warn'; pvBadge.textContent = done[2] ? T('EXPORTED', 'ÇIKARILDI') : T('WAITING', 'BEKLİYOR');
+        pvCode.innerHTML = done[2] ? '{\n  "adapter": "AA:BB:CC:11:22:33",\n  "device": "D4:E5:F6:77:88:99",\n  "link_key": "' + hl(NEW_KEY) + '"\n' + ' '.repeat(15) + '↑ ' + T('THE PASSWORD (link_key)', 'ŞİFRE BU (link_key)') + '\n}' : '# ' + T('Right-click Export-Keys.bat → Run as administrator', 'Export-Keys.bat → sağ tık → Yönetici olarak çalıştır');
+      } else if (cur === 3) {
+        const ms = [['A', T('Cloud / chat to yourself', 'Bulut / kendine mesaj')], ['B', T('Windows C:\\ drive from Linux', 'Linux\'tan Windows C:\\ diski')], ['C', T('USB flash drive', 'USB bellek')]];
+        stage.innerHTML = '<div><h3><span class="os-chip any">WINDOWS → LINUX</span>' + T('Step 3: Carry btkeys.json to Linux', 'Adım 3: btkeys.json\'u Linux\'a taşıyın') + '</h3>' +
+          '<p>' + T('Only this one file moves. Pick how you will carry it:', 'Taşınan tek şey bu dosya. Nasıl taşıyacağınızı seçin:') + '</p>' +
+          '<div class="method-row">' + ms.map(function (m) { return '<button class="method' + (method === m[0] ? ' on' : '') + '" onclick="pickMethod(\'' + m[0] + '\')">' + m[1] + '</button>'; }).join('') + '</div>' +
+          '<div class="callout warn">' + T('The key is a secret. If you send it by chat or cloud, delete it afterwards.', 'Anahtar bir sırdır. Sohbet veya bulutla gönderdiyseniz işiniz bitince silin.') + '</div></div>' +
+          '<div class="try-actions">' + (method ? next(T('File is in Linux → Step 4', 'Dosya Linux\'ta → Adım 4')) : '<span class="match-status neutral">' + T('Choose a method first', 'Önce bir yöntem seçin') + '</span>') + '</div>';
+        pvFile.textContent = method === 'A' ? '~/Downloads/btkeys.json' : method === 'B' ? '/mnt/windows/.../btkeys.json' : method === 'C' ? '/media/usb/btkeys.json' : 'btkeys.json';
+        pvBadge.className = method ? 'pv-badge-ok' : 'pv-badge-warn'; pvBadge.textContent = method ? T('IN LINUX', 'LINUX\'TA') : T('IN WINDOWS', 'WINDOWS\'TA');
+        pvCode.innerHTML = '"link_key": "' + hl(NEW_KEY) + '"';
+      } else if (cur === 4) {
+        stage.innerHTML = '<div><h3><span class="os-chip lin">LINUX</span>' + T('Step 4: Run sync.py in Linux', 'Adım 4: Linux\'ta sync.py çalıştırın') + '</h3>' +
+          '<ol class="how-list"><li>' + T('Open a terminal in the tool folder and run:', 'Araç klasöründe terminal açıp şunu çalıştırın:') + '<code class="cmd">sudo python3 sync.py</code></li>' +
+          '<li>' + T('When it asks, drag <b>btkeys.json</b> into the terminal (or type its path) and press <b>Enter</b>.', 'Sorduğunda <b>btkeys.json</b>\'u terminale sürükleyin (veya yolunu yazın) ve <b>Enter</b>\'a basın.') + '</li></ol>' +
+          '<div class="term"><span class="dim">$ sudo python3 sync.py</span>\n' + T('Drag btkeys.json here and press Enter:', 'btkeys.json dosyasını buraya sürükleyin ve Enter\'a basın:') + '</div>' +
+          '<div class="input-row" style="margin-top:8px"><input id="syncFile" class="key-input" type="text" placeholder="/home/you/Downloads/btkeys.json" onkeydown="if(event.key===\'Enter\')runSync()"><button class="btn-sim-ghost" onclick="dropSample()">' + T('Drop sample file', 'Örnek dosyayı bırak') + '</button><button class="btn-sim" onclick="runSync()">' + T('Run', 'Çalıştır') + '</button></div>' +
+          '<div id="syncMsg" class="match-status neutral" style="margin-top:8px">' + T('Click "Drop sample file", then Run.', '"Örnek dosyayı bırak"a, sonra Çalıştır\'a tıklayın.') + '</div>' +
+          (syncOut ? '<div class="term"><span class="ok">[OK]</span> ' + T('Backup saved to /var/lib/bluetooth/backups/', 'Yedek /var/lib/bluetooth/backups/ içine alındı') + '\n<span class="ok">[OK]</span> ' + T('Key written to .../info', 'Anahtar .../info dosyasına yazıldı') + '\n<span class="ok">[OK]</span> ' + T('bluetooth service restarted', 'bluetooth servisi yeniden başlatıldı') + '\n<span class="ok">[OK] Wireless Mouse → CONNECTED</span></div>' : '') + '</div>';
+        pvFile.textContent = '/var/lib/bluetooth/<ADAPTER>/<DEVICE>/info';
+        pvBadge.className = syncOut ? 'pv-badge-ok' : 'pv-badge-warn'; pvBadge.textContent = syncOut ? 'SYNCED (==)' : 'OUT OF SYNC (!=)';
+        pvCode.innerHTML = syncOut ? '[LinkKey]\nKey=' + hl(NEW_KEY) + '\n    ↑ ' + T('now equals Windows', 'artık Windows ile aynı') : '[LinkKey]\nKey=' + OLD_KEY + '\n    ↑ ' + T('stale', 'eski') + '\n\n# btkeys.json\nlink_key=' + hl(NEW_KEY);
+      } else {
+        stage.innerHTML = '<div><h3><span class="os-chip any">DONE</span>' + T('Step 5: Success, Windows == Linux', 'Adım 5: Başarılı, Windows == Linux') + '</h3>' +
+          '<div class="callout ok"><b>' + T('Password verified.', 'Şifre doğrulandı.') + '</b> ' + T('Windows and Linux now hold the same link_key. Reboot between them and the device reconnects on its own.', 'Windows ve Linux artık aynı link_key\'e sahip. Aralarında yeniden başlatın; cihaz kendiliğinden bağlanır.') + '</div>' +
+          '<p class="faq-title">' + T('One last question: what will you do if it fails on your machine?', 'Son bir soru: Sizde başarısız olursa ne yapacaksınız?') + '</p>' +
+          '<div class="method-row"><button class="method' + (faq === 1 ? ' on' : '') + '" onclick="setFaq(1)">' + T('The device does not connect', 'Cihaz bağlanmıyor') + '</button><button class="method' + (faq === 2 ? ' on' : '') + '" onclick="setFaq(2)">' + T('sync.py finds no device', 'sync.py cihaz bulamıyor') + '</button></div>' +
+          (faq === 1 ? '<div class="callout info">' + T('Restore the automatic backup and restart Bluetooth:', 'Otomatik yedeği geri yükleyin ve Bluetooth\'u yeniden başlatın:') + '<code class="cmd">sudo python3 sync.py --rollback latest\nsudo systemctl restart bluetooth</code>' + T('Then repeat from Step 2.', 'Sonra 2. adımdan tekrarlayın.') + '</div>' :
+           faq === 2 ? '<div class="callout info">' + T('Linux never created the device profile. Pair the device in Linux first (Step 1), then repeat Step 4.', 'Linux cihaz profilini hiç oluşturmamış. Önce cihazı Linux\'ta eşleştirin (Adım 1), sonra Adım 4\'ü tekrarlayın.') + '</div>' : '') + '</div>' +
+          '<div class="try-actions"><button class="btn-sim-ghost" onclick="restartTry()">' + T('Restart demo', 'Demoyu sıfırla') + '</button>' +
+          '<a class="btn-sim" href="https://github.com/TunahanBasri/BT-DualBoot-Tools/releases/latest" target="_blank" rel="noopener">' + T('Download v1.0.0 →', 'v1.0.0 İndir →') + '</a></div>';
+        pvFile.textContent = 'Windows Registry == Linux BlueZ'; pvBadge.className = 'pv-badge-ok'; pvBadge.textContent = 'SYNCED (==)';
+        pvCode.innerHTML = 'Windows Registry : ' + hl(NEW_KEY) + '\nLinux BlueZ info : ' + hl(NEW_KEY) + '\nMatch Check      : Windows == Linux (PASS)';
+      }
+    }
+
+    renderTry();
+  </script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>touchpainted — Touchpad Gesture Launcher for Windows (Pure Rust, ~230 KB)</title>
+  <meta name="description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
+  <meta name="keywords" content="touchpainted, Windows touchpad gesture launcher, Rust Win32 HID launcher, Precision Touchpad gestures, draw letter on touchpad to open app">
+  <link rel="canonical" href="https://tunahanbasri.github.io/touchpainted/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="touchpainted">
+<meta property="og:title" content="touchpainted — Touchpad Gesture Launcher for Windows (Pure Rust, ~230 KB)">
+<meta property="og:description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
+<meta property="og:url" content="https://tunahanbasri.github.io/touchpainted/">
+<meta property="og:image" content="https://tunahanbasri.github.io/touchpainted/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="touchpainted — Touchpad Gesture Launcher for Windows (Pure Rust, ~230 KB)">
+<meta name="twitter:description" content="Zero-dependency Windows 10/11 Precision Touchpad gesture launcher in pure Rust (~230 KB). Double-tap with two fingers and draw a letter with zero pressure to launch apps instantly.">
+<meta name="twitter:image" content="https://tunahanbasri.github.io/touchpainted/assets/og.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='12' y='14' width='40' height='36' rx='6' fill='none' stroke='%23f97316' stroke-width='3.5'/%3E%3Cpath d='M22 38c3-7 7-12 14-12' fill='none' stroke='%2300f0ff' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='26' r='3.5' fill='%2300f0ff'/%3E%3C/svg%3E">
+
+          
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "touchpainted",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "url": "https://tunahanbasri.github.io/touchpainted/",
+    "downloadUrl": "https://github.com/TunahanBasri/touchpainted/releases/latest",
+    "author": {
+      "@type": "Person",
+      "name": "Tunahan Basri",
+      "url": "https://tunahanbasri.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Zero-dependency Windows 10/11 Precision Touchpad gesture launcher written in pure Rust using Win32 and Windows HID APIs (~230 KB single binary)."
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --card: rgba(20, 20, 26, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-rust: rgba(249, 115, 22, 0.35);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --rust: #f97316;
+      --cyan: #00f0ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 6%, rgba(249, 115, 22, 0.09), transparent 36%),
+        radial-gradient(circle at 82% 10%, rgba(0, 240, 255, 0.07), transparent 38%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: 'JetBrains Mono', monospace; }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+    }
+    .brand-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid var(--border-rust);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-ico svg { width: 18px; height: 18px; }
+    .ver-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid var(--border-rust);
+      color: #fb923c;
+    }
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-lang {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+    }
+    .btn-sm-cta {
+      background: linear-gradient(135deg, #f97316, #00f0ff);
+      color: #09090b;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 8px;
+    }
+
+    .hero {
+      padding: 54px 0 42px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.1);
+      border: 1px solid var(--border-rust);
+      color: #fb923c;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+      max-width: 860px;
+      margin: 0 auto 18px;
+    }
+    .hero p.lead {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 24px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      color: #09090b;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 22px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-weight: 600;
+      font-size: 14.5px;
+    }
+    .btn-secondary:hover { border-color: var(--cyan); }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    .demo-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      border-radius: 18px;
+      padding: 10px;
+      background: linear-gradient(145deg, rgba(249, 115, 22, 0.25), rgba(0, 240, 255, 0.2));
+      border: 1px solid var(--border);
+    }
+    .demo-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .demo-shell img {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    section.block { padding: 56px 0; border-top: 1px solid var(--border); }
+    .sec-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--rust);
+      margin-bottom: 8px;
+      display: block;
+    }
+    h2.sec-h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(26px, 3.2vw, 34px);
+      margin-bottom: 12px;
+    }
+    .sec-p { color: var(--muted); max-width: 740px; margin-bottom: 26px; }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .feat-idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .feat-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .feat-card p { font-size: 14px; color: var(--muted); }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .step-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .step-card p { font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+
+    html[data-lang="en"] [data-tr] { display: none !important; }
+    html[data-lang="tr"] [data-en] { display: none !important; }
+
+    @media (max-width: 780px) { .nav-links { display: none; } }
+    .try-lead { color: var(--muted); max-width: 820px; margin: 0 0 24px; line-height: 1.6; }
+    .try-lead b { color: var(--rust); }
+    .tp-win { border: 1px solid var(--border-rust); border-radius: 14px; background: var(--surface); overflow: hidden; }
+    .tp-title { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); font: 12px/1 monospace; color: var(--dim); }
+    .tp-state { color: var(--dim); } .tp-state.armed { color: var(--cyan); } .tp-state.ok { color: var(--rust); }
+    .tp-body { display: grid; grid-template-columns: 1fr 280px; gap: 0; }
+    .tp-pad-wrap { position: relative; padding: 16px; }
+    #tpPad { width: 100%; aspect-ratio: 720/420; display: block; border-radius: 10px; background: #0c0c10; border: 1px solid var(--border); touch-action: none; cursor: crosshair; user-select: none; }
+    #tpPad.armed { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,240,255,.15); }
+    .tp-hint { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: var(--dim); font: 13px monospace; pointer-events: none; transform: translateY(-50%); }
+    .tp-side { border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .tp-step { display: flex; align-items: center; gap: 10px; padding: 6px 0; color: var(--dim); font-size: 14px; }
+    .tp-step i { font: normal 12px monospace; width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 50%; display: grid; place-items: center; }
+    .tp-step.on { color: var(--text); } .tp-step.on i { border-color: var(--cyan); color: var(--cyan); }
+    .tp-step.done i { background: var(--rust); border-color: var(--rust); color: #000; }
+    .tp-binds { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+    .tp-binds b { display: inline-block; width: 22px; color: var(--rust); font-family: monospace; }
+    .tp-modes { display: grid; gap: 6px; }
+    .tp-mode { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: 13px inherit; cursor: pointer; text-align: left; }
+    .tp-mode.on { border-color: var(--rust); color: var(--text); }
+    .tp-result { min-height: 60px; font-size: 14px; color: var(--text); line-height: 1.5; }
+    .tp-result a { color: var(--cyan); }
+    @media (max-width: 820px) { .tp-body { grid-template-columns: 1fr; } .tp-side { border-left: 0; border-top: 1px solid var(--border); } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <path d="M8 14c1.5-3 3.5-5 6-5"/>
+            <circle cx="14" cy="9" r="1.5"/>
+          </svg>
+        </span>
+        <span>touchpainted</span>
+        <span class="ver-pill">Rust · ~230 KB</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#try"><span data-en>Try It</span><span data-tr>Dene</span></a>
+        <a href="#features"><span data-en>Features</span><span data-tr>Özellikler</span></a>
+        <a href="#how-it-works"><span data-en>How It Works</span><span data-tr>Nasıl Çalışır?</span></a>
+        <a href="https://github.com/TunahanBasri/touchpainted" target="_blank" rel="noopener">GitHub</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <a class="btn-sm-cta" href="https://github.com/TunahanBasri/touchpainted/releases/latest" target="_blank" rel="noopener">
+          <span data-en>Download</span><span data-tr>İndir</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div class="eyebrow">
+      <span data-en>WINDOWS 10 / 11 · PURE RUST · ZERO EXTERNAL CRATES</span>
+      <span data-tr>WİNDOWS 10 / 11 · SAF RUST · SIFIR DIŞ BAĞIMLILIK</span>
+    </div>
+    <h1>
+      <span data-en>Turn your laptop touchpad into a zero-pressure gesture launcher.</span>
+      <span data-tr>Dizüstü dokunmatik yüzeyinizi basmadan çalışan hareket başlatıcısına dönüştürün.</span>
+    </h1>
+    <p class="lead">
+      <span data-en>Double-tap with two fingers, then draw a letter with <b>either one finger or two fingers</b> without clicking down, and launch any bound application instantly. Written in pure Rust on Win32 and Windows HID (~230 KB).</span>
+      <span data-tr>İki parmakla çift dokunun, sonra tuşa basmadan <b>bir veya iki parmakla</b> harf çizin ve atadığınız programı anında başlatın. Dış kütüphane olmadan doğrudan Win32 ve Windows HID API üzerinde yazıldı (~230 KB).</span>
+    </p>
+    <div class="cta-row">
+      <a class="btn-primary" href="https://github.com/TunahanBasri/touchpainted/releases/latest" target="_blank" rel="noopener">
+        <span data-en>Download Latest (~230 KB) →</span>
+        <span data-tr>Son Sürümü İndir (~230 KB) →</span>
+      </a>
+      <a class="btn-secondary" href="https://github.com/TunahanBasri/touchpainted" target="_blank" rel="noopener">
+        <span data-en>Source on GitHub ↗</span>
+        <span data-tr>GitHub Kaynak Kodu ↗</span>
+      </a>
+    </div>
+    <div class="trust-strip">
+      <span>Pure Rust</span>
+      <span>~230 KB Single Binary</span>
+      <span>Zero External Crates</span>
+      <span>Direct Win32 / HID</span>
+      <span>1 or 2 Finger Drawing</span>
+    </div>
+
+    <div class="demo-shell" id="demo">
+      <div class="demo-bar">
+        <span>TOUCHPAINTED · HID 0x0D / 0x05 RAW STROKE</span>
+        <span data-en>2-Finger Double-Tap → Draw Letter → Launch App</span>
+        <span data-tr>2 Parmak Çift Dokunuş → Harf Çiz → Uygulama Aç</span>
+      </div>
+      <img src="https://raw.githubusercontent.com/TunahanBasri/touchpainted/main/assets/demo.gif" alt="Two-finger double-tap on a laptop touchpad, then drawing the letter C">
+    </div>
+  </header>
+
+  <section id="try" class="block container">
+    <span class="sec-tag"><span data-en>Try It In Your Browser</span><span data-tr>Tarayıcıda Dene</span></span>
+    <h2 class="sec-h2"><span data-en>Test the gesture engine before you download</span><span data-tr>İndirmeden önce hareket motorunu dene</span></h2>
+    <p class="try-lead"><span data-en>This is the same template matcher touchpainted runs, embedded live. Double-tap the pad with two fingers (on a laptop touchpad the browser sees this as two quick right-clicks; a plain mouse is not what touchpainted is built for), then glide <b>one finger</b> over the pad without pressing to draw a letter. <i>Browsers cannot read raw touchpad data, so two-finger drawing is only possible in the real app (it reads HID directly); this demo uses a single finger.</i> Draw <b>C</b> to download, <b>S</b> to go back to the showcase. <b>V</b> opens the source, <b>M</b> and <b>W</b> jump to page sections. In the real app every letter launches any program you bind, and drawing works with <b>one or two fingers</b>.</span><span data-tr>Bu, touchpainted'in kullandığı şablon eşleştirici ile aynı mantık, canlı gömülü. Alana iki parmakla çift dokun (tarayıcı bunu iki hızlı sağ tık olarak görür; touchpainted fare için değil, touchpad için yapıldı), sonra bastırmadan <b>tek parmakla</b> kaydırarak harf çiz. <i>Tarayıcılar ham touchpad verisini okuyamaz; iki parmakla çizim yalnızca gerçek uygulamada (HID'i doğrudan okur) mümkün, bu demo tek parmak kullanır.</i> İndirmek için <b>C</b>, vitrine dönmek için <b>S</b> çiz. <b>V</b> kaynak kodu açar, <b>M</b> ve <b>W</b> sayfa bölümlerine gider. Gerçek uygulamada her harf bağladığın herhangi bir programı açar ve çizim <b>bir veya iki parmakla</b> yapılabilir.</span></p>
+    <div class="tp-win">
+      <div class="tp-title"><span>touchpainted.exe</span><span class="tp-state" id="tpState">IDLE</span></div>
+      <div class="tp-body">
+        <div class="tp-pad-wrap">
+          <canvas id="tpPad" width="720" height="420"></canvas>
+          <div class="tp-hint" id="tpHint"></div>
+        </div>
+        <aside class="tp-side">
+          <div class="tp-steps">
+            <div class="tp-step" id="tpS1"><i>1</i><span data-en>Double-tap the pad</span><span data-tr>Alana çift dokun</span></div>
+            <div class="tp-step" id="tpS2"><i>2</i><span data-en>Draw a letter</span><span data-tr>Bir harf çiz</span></div>
+            <div class="tp-step" id="tpS3"><i>3</i><span data-en>App launches</span><span data-tr>Uygulama açılır</span></div>
+          </div>
+          <ul class="tp-binds">
+            <li><b>C</b> <span data-en>Download touchpainted</span><span data-tr>touchpainted'i indir</span></li>
+            <li><b>S</b> <span data-en>Back to showcase</span><span data-tr>Vitrine dön</span></li>
+            <li><b>V</b> <span data-en>View source on GitHub</span><span data-tr>GitHub kaynak kodu</span></li>
+            <li><b>M</b> <span data-en>More: features</span><span data-tr>Daha fazla: özellikler</span></li>
+            <li><b>W</b> <span data-en>Workflow: how it works</span><span data-tr>İşleyiş: nasıl çalışır</span></li>
+          </ul>
+          <div class="tp-result" id="tpResult"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="block container">
+    <span class="sec-tag"><span data-en>Architecture &amp; Capabilities</span><span data-tr>Mimari &amp; Özellikler</span></span>
+    <h2 class="sec-h2"><span data-en>Built Direct to Windows HID</span><span data-tr>Doğrudan Windows HID Üzerine Kuruldu</span></h2>
+    <div class="feat-grid">
+      <article class="feat-card">
+        <span class="feat-idx">01 // RAW HID</span>
+        <h3><span data-en>Raw Precision Touchpad Input</span><span data-tr>Ham Dokunmatik Yüzey Verisi</span></h3>
+        <p><span data-en>Reads Precision Touchpad HID reports (usage page <code>0x0D</code>, usage <code>0x05</code>) directly, capturing multi-finger strokes before Windows turns them into scroll events.</span><span data-tr>Precision Touchpad HID raporlarını (<code>0x0D</code> / <code>0x05</code>) doğrudan okur; iki parmak çizimlerini Windows kaydırmaya çevirmeden yakalar.</span></p>
+      </article>
+      <article class="feat-card">
+        <span class="feat-idx">02 // ZERO CLICK</span>
+        <h3><span data-en>No Physical Click Required</span><span data-tr>Fiziksel Tıklama Gerektirmez</span></h3>
+        <p><span data-en>Lightly gliding one or two fingers across the touchpad after activation is enough to draw and recognize gestures.</span><span data-tr>Etkinleştirdikten sonra parmağınızı yüzeye bastırmadan hafifçe kaydırmanız harfi tanıması için yeterlidir.</span></p>
+      </article>
+      <article class="feat-card">
+        <span class="feat-idx">03 // CENTROID TRACKING</span>
+        <h3><span data-en>Stable Two-Finger Strokes</span><span data-tr>Kararlı İki Parmak İzleme</span></h3>
+        <p><span data-en>Movement is tracked via centroid deltas so lifting or landing a second finger mid-gesture never causes cursor jumps.</span><span data-tr>Hareket merkez noktası değişimleriyle izlenir; çizim ortasında ikinci parmağı koyup kaldırsanız bile çizgi sıçramaz.</span></p>
+      </article>
+      <article class="feat-card">
+        <span class="feat-idx">04 // 230 KB RUST</span>
+        <h3><span data-en>Tiny Single Executable</span><span data-tr>~230 KB Tek Çalıştırılabilir Dosya</span></h3>
+        <p><span data-en>Written in pure Rust using only Win32 and <code>hid.dll</code> with zero external crates and minimal memory footprint in the system tray.</span><span data-tr>Yalnızca Win32 ve <code>hid.dll</code> çağrıları kullanan saf Rust kodu sayesinde ek paket olmadan ~230 KB boyutunda çalışır.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="block container">
+    <span class="sec-tag"><span data-en>3-Step Usage</span><span data-tr>3 Adımda Kullanım</span></span>
+    <h2 class="sec-h2"><span data-en>From Touchpad to App in Under a Second</span><span data-tr>Dokunmatik Yüzeyden Uygulamaya</span></h2>
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-idx">01 // ACTIVATE</span>
+        <h3><span data-en>Double-Tap With Two Fingers</span><span data-tr>İki Parmakla Çift Dokunun</span></h3>
+        <p><span data-en>Briefly double-tap anywhere on the Precision Touchpad with two fingers to arm the gesture canvas.</span><span data-tr>Hareket algılamayı açmak için dokunmatik yüzeye iki parmakla hafifçe çift dokunun.</span></p>
+      </article>
+      <article class="step-card">
+        <span class="step-idx">02 // DRAW</span>
+        <h3><span data-en>Draw Any Bound Letter</span><span data-tr>Tanımlı Harfi Çizin</span></h3>
+        <p><span data-en>Draw a letter or unistroke symbol smoothly across the surface without pressing the physical button.</span><span data-tr>Tuşa basmadan yüzey üzerinde atadığınız harfi veya sembolü akıcı şekilde çizin.</span></p>
+      </article>
+      <article class="step-card">
+        <span class="step-idx">03 // LAUNCH</span>
+        <h3><span data-en>Bound Program Starts</span><span data-tr>Uygulama Anında Açılır</span></h3>
+        <p><span data-en>touchpainted matches the stroke immediately and launches the configured executable or command from the tray.</span><span data-tr>touchpainted çizimi anında eşleştirir ve atadığınız programı veya komutu arka plandan çalıştırır.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-row">
+      <div><strong>touchpainted</strong> · Pure Rust Win32/HID · <a href="../index.html" style="text-decoration:underline;color:var(--text);">Tunahan Basri</a></div>
+      <div style="display:flex;gap:18px;">
+        <a href="https://github.com/TunahanBasri/touchpainted" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/TunahanBasri/touchpainted/releases/latest" target="_blank" rel="noopener">Releases</a>
+        <a href="../index.html">Showcase</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    var N = 64;
+    function plen(p) { var d = 0; for (var i = 1; i < p.length; i++) d += Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]); return d; }
+    function norm(raw) {
+      if (raw.length < 2) return null;
+      var I = Math.max(plen(raw) / (N - 1), 1e-4), pts = raw.slice(), out = [pts[0]], acc = 0, i = 1;
+      while (i < pts.length) {
+        var a = pts[i-1], b = pts[i], d = Math.hypot(b[0]-a[0], b[1]-a[1]);
+        if (acc + d >= I) { var t = (I - acc) / Math.max(d, 1e-5), q = [a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1])]; out.push(q); pts.splice(i, 0, q); acc = 0; } else acc += d;
+        i++;
+      }
+      while (out.length < N) out.push(pts[pts.length-1]);
+      out.length = N;
+      var cx = 0, cy = 0; out.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= N; cy /= N;
+      out = out.map(function (p) { return [p[0]-cx, p[1]-cy]; });
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      out.forEach(function (p) { x0 = Math.min(x0,p[0]); x1 = Math.max(x1,p[0]); y0 = Math.min(y0,p[1]); y1 = Math.max(y1,p[1]); });
+      var s = Math.max(x1-x0, y1-y0, 1e-4);
+      return out.map(function (p) { return [p[0]/s, p[1]/s]; });
+    }
+    function sim(c, t) {
+      var best = 1e9;
+      for (var deg = -24; deg <= 24; deg += 3) {
+        var r = deg * Math.PI / 180, co = Math.cos(r), si = Math.sin(r), sum = 0;
+        for (var i = 0; i < N; i++) sum += Math.hypot(c[i][0]*co - c[i][1]*si - t[i][0], c[i][0]*si + c[i][1]*co - t[i][1]);
+        best = Math.min(best, sum / N);
+      }
+      return Math.max(0, Math.min(1, 1 - best / 0.48)) * 100;
+    }
+    var T = [], c1 = [];
+    for (var k = 0; k < 40; k++) { var an = (-50 - k/39*260) * Math.PI/180; c1.push([Math.cos(an)*85, Math.sin(an)*100]); }
+    var defs = {
+      C: [c1, [[70,-80],[20,-100],[-45,-85],[-85,-40],[-95,0],[-85,45],[-45,85],[20,100],[75,80]]],
+      V: [[[-80,-100],[-40,0],[0,100],[40,0],[80,-100]], [[-55,-100],[0,100],[55,-100]], [[-90,-50],[-10,100],[85,-100]]],
+      M: [[[-100,90],[-70,-90],[0,30],[70,-90],[100,90]], [[-100,90],[-90,-90],[0,80],[90,-90],[100,90]]],
+      S: [[[65,-85],[10,-100],[-55,-75],[-60,-25],[0,0],[60,25],[55,75],[-10,100],[-65,85]]],
+      W: [[[-100,-90],[-55,90],[0,-20],[55,90],[100,-90]]]
+    };
+    Object.keys(defs).forEach(function (L) { defs[L].forEach(function (p) { T.push([L, norm(p)]); }); });
+    function recognize(raw) {
+      var bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
+      raw.forEach(function (p) { bx0 = Math.min(bx0,p[0]); bx1 = Math.max(bx1,p[0]); by0 = Math.min(by0,p[1]); by1 = Math.max(by1,p[1]); });
+      var bw = bx1 - bx0, bh = by1 - by0;
+      if (Math.min(bw, bh) / Math.max(bw, bh, 1) < 0.25) return null;
+      var c = norm(raw); if (!c) return null;
+      var best = null, sc = 0;
+      T.forEach(function (t) { var s = sim(c, t[1]); if (s > sc) { sc = s; best = t[0]; } });
+      return sc >= 35 ? { letter: best, score: sc } : null;
+    }
+
+    var cv = document.getElementById('tpPad'), ctx = cv.getContext('2d');
+    var stateEl = document.getElementById('tpState'), hint = document.getElementById('tpHint'), res = document.getElementById('tpResult');
+    var steps = [1,2,3].map(function (i) { return document.getElementById('tpS' + i); });
+    // Mirrors the real app: arm with a 2-finger double-tap, then relative centroid-delta drawing,
+    // 280 ms pause (or finger lift) evaluates the stroke, 4 s idle countdown disarms.
+    var IDLE_MS = 4000;
+    var armed = false, pts = [], last = null, lastAct = 0, evalTimer = null, ptrs = {};
+    var tapStart = 0, tapMoved = false, lastTap = 0, lastCtx = 0, wheelStart = 0, wheelBlock = 0, resetTimer = null;
+    function en() { return document.documentElement.getAttribute('data-lang') === 'en'; }
+    function tx(a, b) { return en() ? a : b; }
+    function setStep(n) { steps.forEach(function (s, i) { s.className = 'tp-step' + (i < n ? ' done' : i === n ? ' on' : ''); }); }
+    function setHint(m) { hint.textContent = m || ''; }
+    function setState(t, c) { stateEl.textContent = t; stateEl.className = 'tp-state' + (c ? ' ' + c : ''); }
+    function now() { return performance.now(); }
+    function idle() {
+      armed = false; pts = []; last = null; ptrs = {}; clearTimeout(evalTimer); clearTimeout(resetTimer); wheelStart = 0;
+      cv.classList.remove('armed'); setState('IDLE'); setStep(0);
+      setHint(tx('Double-tap here to arm', 'Ba\u015flatmak i\u00e7in buraya \u00e7ift dokun')); redraw();
+    }
+    function arm() {
+      clearTimeout(resetTimer); armed = true; pts = []; last = null; lastAct = now(); cv.classList.add('armed'); setStep(1); res.textContent = '';
+      setHint(tx('Armed. Glide to draw a letter (C, S, V, M, W)', 'Haz\u0131r. Harf \u00e7izmek i\u00e7in kayd\u0131r (C, S, V, M, W)')); redraw();
+    }
+    setInterval(function () {
+      if (!armed) return;
+      var rem = Math.ceil((IDLE_MS - (now() - lastAct)) / 1000);
+      if (rem <= 0) { idle(); return; }
+      setState('ARMED \u00b7 DRAW \u00b7 ' + rem + 's', 'armed');
+    }, 150);
+    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+    function centroid() { var ks = Object.keys(ptrs), x = 0, y = 0; ks.forEach(function (k) { x += ptrs[k][0]; y += ptrs[k][1]; }); return [x / ks.length, y / ks.length]; }
+    function feed(dx, dy) {
+      dx *= 1.15; dy *= 1.15;
+      if (Math.hypot(dx, dy) < 0.9) return;
+      if (!pts.length) pts.push([0, 0]);
+      var p = pts[pts.length - 1]; pts.push([p[0] + dx, p[1] + dy]);
+      lastAct = now(); clearTimeout(evalTimer); evalTimer = setTimeout(evaluate, 280); res.textContent = ''; redraw();
+    }
+    function move(pt) {
+      if (mode === 'abs') {
+        var lp = pts[pts.length - 1];
+        if (!lp || Math.hypot(pt[0] - lp[0], pt[1] - lp[1]) >= 1) { pts.push(pt); lastAct = now(); clearTimeout(evalTimer); evalTimer = setTimeout(evaluate, 450); res.textContent = ''; redraw(); }
+        last = pt; return;
+      }
+      if (last) feed(pt[0] - last[0], pt[1] - last[1]); last = pt;
+    }
+    var mode = 'abs';
+    function project() {
+      if (!pts.length) return [];
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+      var W = cv.width - 80, H = cv.height - 80, sc = Math.min(W / Math.max(x1 - x0, 1), H / Math.max(y1 - y0, 1), 1);
+      var ox = cv.width / 2 - (x0 + x1) / 2 * sc, oy = cv.height / 2 - (y0 + y1) / 2 * sc;
+      return pts.map(function (p) { return [ox + p[0] * sc, oy + p[1] * sc]; });
+    }
+    function redraw() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+      for (var x = 0; x < cv.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
+      for (var y = 0; y < cv.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
+      var q = project();
+      if (q.length > 1) { ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (var i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.stroke(); }
+    }
+    function evaluate() {
+      clearTimeout(evalTimer); last = null; wheelStart = 0;
+      if (!armed || pts.length < 6) { return; }
+      var len = plen(pts);
+      if (len < 30) { res.textContent = tx('Too short. Draw the letter a bit larger.', '\u00c7ok k\u0131sa \u00e7izgi. Harfi biraz daha belirgin \u00e7iz.'); pts = []; lastAct = now(); redraw(); return; }
+      var r = recognize(pts);
+      if (r) { finish(r); return; }
+      res.textContent = tx('Not recognized. Try a bigger, smoother letter.', 'Tan\u0131nmad\u0131. Daha b\u00fcy\u00fck ve ak\u0131c\u0131 bir harf dene.');
+      pts = []; lastAct = now(); redraw();
+    }
+    // Two-finger double-tap -> arm. Touch screens: two pointers; laptop touchpads: Windows sends a right-click per two-finger tap.
+    cv.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); cv.setPointerCapture(e.pointerId); ptrs[e.pointerId] = pos(e);
+      if (Object.keys(ptrs).length === 1) { tapStart = now(); tapMoved = false; }
+      if (armed) { lastAct = now(); last = (e.pointerType === 'mouse') ? pos(e) : centroid(); }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var p = pos(e);
+      if (ptrs[e.pointerId]) { ptrs[e.pointerId] = p; if (now() - tapStart > 120) tapMoved = true; }
+      if (armed) move(Object.keys(ptrs).length && e.pointerType !== 'mouse' ? centroid() : p);
+    });
+    function up(e) {
+      if (!ptrs[e.pointerId]) return; delete ptrs[e.pointerId];
+      if (Object.keys(ptrs).length) { if (armed) last = centroid(); return; }
+      if (armed) { if (pts.length) { clearTimeout(evalTimer); evalTimer = setTimeout(evaluate, 80); } return; }
+      var t = now();
+      if (e.pointerType !== 'mouse' && t - tapStart < 340 && !tapMoved) { if (t - lastTap >= 20 && t - lastTap <= 550) { lastTap = 0; arm(); } else lastTap = t; }
+    }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', function (e) { if (armed && pts.length && e.pointerType === 'mouse' && !Object.keys(ptrs).length) evaluate(); last = null; });
+    cv.addEventListener('contextmenu', function (e) {
+      e.preventDefault(); var t = now(), gap = t - lastCtx;
+      if (!armed && gap >= 20 && gap <= 550) { lastCtx = 0; arm(); } else lastCtx = t;
+    });
+    cv.addEventListener('wheel', function (e) {
+      if (!armed) return; e.preventDefault();
+      var t = now(); if (t < wheelBlock) return;
+      if (!wheelStart) wheelStart = t;
+      if (t - wheelStart > 2500) { wheelBlock = t + 900; evaluate(); return; }
+      if (!pts.length) { pts.push([0, 0]); }
+      feed(e.deltaX * 0.9, e.deltaY * 0.9);
+    }, { passive: false });
+    function finish(r) {
+      armed = false; clearTimeout(evalTimer); setState('MATCH \u00b7 ' + r.letter + ' (' + Math.round(r.score) + '%)', 'ok'); setStep(3); redraw();
+      var L = r.letter, dl = 'https://github.com/TunahanBasri/touchpainted/releases/latest';
+      if (L === 'C') { res.innerHTML = tx('Recognized <b>C</b>. Opening download...', '<b>C</b> tan\u0131nd\u0131. \u0130ndirme a\u00e7\u0131l\u0131yor...') + ' <a href="' + dl + '" target="_blank" rel="noopener">' + tx('Download', '\u0130ndir') + '</a>'; setTimeout(function () { window.open(dl, '_blank', 'noopener'); }, 900); }
+      else if (L === 'S') { res.innerHTML = tx('Recognized <b>S</b>. Going to showcase...', '<b>S</b> tan\u0131nd\u0131. Vitrine gidiliyor...') + ' <a href="../index.html">' + tx('Open', 'A\u00e7') + '</a>'; setTimeout(function () { location.href = '../index.html'; }, 900); }
+      else if (L === 'V') { res.innerHTML = tx('Recognized <b>V</b>. Opening the source code...', '<b>V</b> tan\u0131nd\u0131. Kaynak kod a\u00e7\u0131l\u0131yor...') + ' <a href="https://github.com/TunahanBasri/touchpainted" target="_blank" rel="noopener">GitHub</a>'; setTimeout(function () { window.open('https://github.com/TunahanBasri/touchpainted', '_blank', 'noopener'); }, 900); }
+      else { var sec = L === 'M' ? 'features' : 'how-it-works'; res.innerHTML = tx('Recognized <b>' + L + '</b>. Scrolling to the section...', '<b>' + L + '</b> tan\u0131nd\u0131. B\u00f6l\u00fcme kayd\u0131r\u0131l\u0131yor...'); setTimeout(function () { document.getElementById(sec).scrollIntoView({ behavior: 'smooth' }); }, 700); }
+      resetTimer = setTimeout(idle, 3500);
+    }
+    window.__tpIdle = idle;
+    idle();
+  })();
+    function toggleLang() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-lang') === 'en' ? 'tr' : 'en';
+      html.setAttribute('data-lang', next);
+      html.setAttribute('lang', next);
+      document.getElementById('langBtn').textContent = next === 'en' ? 'TR' : 'EN';
+      if (window.__tpIdle) window.__tpIdle();
+    }
+  </script>
+</body>
+</html>

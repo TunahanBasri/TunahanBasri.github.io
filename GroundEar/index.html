@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GroundEar — Local Real-Time Desktop, Game &amp; Meeting Audio Subtitler</title>
+  <meta name="description" content="Local, real-time desktop audio subtitler &amp; speech translator for Windows and Linux. One-time model setup, 0 MB STT VRAM on CPU, no game-process injection (WASAPI/PipeWire), and bot-free live meeting transcripts.">
+  <meta name="keywords" content="GroundEar, live subtitles, offline game translator, real-time speech translation, offline meeting transcription, live captions Windows Linux, WASAPI loopback translator, PipeWire live captions, 4GB VRAM AI translator">
+  <link rel="canonical" href="https://tunahanbasri.github.io/GroundEar/">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GroundEar">
+  <meta property="og:title" content="GroundEar — Local Real-Time Desktop Audio Subtitler">
+  <meta property="og:description" content="Translate voiced games, anime/donghua, lectures, and online meetings locally (~95ms post-VAD inference). One-time setup, offline runtime, no process injection.">
+  <meta property="og:url" content="https://tunahanbasri.github.io/GroundEar/">
+  <meta property="og:image" content="https://tunahanbasri.github.io/GroundEar/assets/banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Google Structured Data: Independent Desktop Software Product -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "GroundEar",
+    "headline": "The ground has ears. Now your screen does too.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Windows 10, Windows 11, Linux",
+    "softwareVersion": "1.4.0",
+    "url": "https://tunahanbasri.github.io/GroundEar/",
+    "downloadUrl": "https://github.com/TunahanBasri/GroundEar/releases/latest",
+    "image": "https://tunahanbasri.github.io/GroundEar/assets/banner.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "Tunahan Basri",
+      "url": "https://tunahanbasri.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Local real-time desktop audio subtitler and speech translator for games, live media, lectures, and online meetings using WASAPI/PipeWire OS loopback, 0 MB VRAM CPU STT, and INT8 GPU translation."
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #06080f;
+      --bg-elevated: #0d121f;
+      --bg-card: rgba(15, 22, 38, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-cyan: rgba(0, 240, 255, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #00f0ff;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(0, 240, 255, 0.09), transparent 36%),
+        radial-gradient(circle at 82% 14%, rgba(99, 102, 241, 0.12), transparent 40%);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 8, 15, 0.84);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+    }
+    .ver-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--cyan);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-lang {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-lang:hover { border-color: var(--border-cyan); }
+    .btn-sm-cta {
+      background: linear-gradient(135deg, #00d4ff 0%, #6366f1 100%);
+      color: #030712;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .btn-sm-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 240, 255, 0.3); }
+
+    .hero {
+      padding: 76px 0 52px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(36px, 5.4vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-width: 920px;
+      margin: 0 auto 20px;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      max-width: 760px;
+      margin: 0 auto 34px;
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 12px;
+      transition: 0.22s;
+    }
+    .btn-primary {
+      padding: 15px 26px;
+      background: linear-gradient(135deg, #00f0ff 0%, #4f46e5 100%);
+      color: #020617;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 12px 32px rgba(0, 240, 255, 0.22);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(0, 240, 255, 0.35); }
+    .btn-secondary {
+      padding: 15px 24px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .btn-secondary:hover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.06); }
+    .btn-ico {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .btn-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 22px;
+      font-size: 13px;
+      color: var(--dim);
+      margin-bottom: 48px;
+    }
+    .trust-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+    }
+    .trust-strip svg {
+      width: 15px;
+      height: 15px;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .video-shell {
+      position: relative;
+      border-radius: 20px;
+      padding: 10px;
+      background: linear-gradient(145deg, rgba(0, 240, 255, 0.28), rgba(99, 102, 241, 0.22), rgba(255,255,255,0.04));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .video-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .video-shell video {
+      width: 100%;
+      display: block;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    section { padding: 84px 0; }
+    .sec-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+    .sec-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .sec-head h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 3.6vw, 40px);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .sec-head p { color: var(--muted); font-size: 16px; }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: 0.25s;
+    }
+    .card:hover {
+      border-color: var(--border-cyan);
+      transform: translateY(-4px);
+    }
+    .card-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      margin-bottom: 16px;
+    }
+    .card-ico svg { width: 21px; height: 21px; }
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    .profiler-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-cyan);
+      border-radius: 20px;
+      padding: 34px;
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.07);
+    }
+    .profiler-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .ctrl-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ctrl-group select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 500;
+      outline: none;
+    }
+    .ctrl-group select:focus { border-color: var(--cyan); }
+
+    .profiler-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-tile {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .metric-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .vram-bar-wrap {
+      background: #05070d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .vram-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .vram-bar {
+      height: 22px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      overflow: hidden;
+      display: flex;
+    }
+    .seg-stt { background: var(--emerald); }
+    .seg-mt { background: linear-gradient(90deg, #00f0ff, #6366f1); transition: width 0.35s ease; }
+    .seg-free { background: rgba(255,255,255,0.06); flex: 1; }
+    .vram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th, td { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    th { background: rgba(255,255,255,0.03); font-weight: 700; color: var(--text); }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    td.hi { color: var(--text); font-weight: 600; background: rgba(0, 240, 255, 0.04); }
+    th.hi { color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+    .warn-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+      margin-right: 6px;
+    }
+
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.16));
+      border: 1px solid var(--border-cyan);
+      border-radius: 24px;
+      padding: 52px 32px;
+      text-align: center;
+    }
+    .cta-banner h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(26px, 3.5vw, 38px);
+      margin-bottom: 12px;
+    }
+    .cta-banner p { color: var(--muted); max-width: 620px; margin: 0 auto 28px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      font-size: 13.5px;
+      color: var(--dim);
+    }
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .foot-links a:hover { color: var(--cyan); }
+
+    html[data-lang="en"] [data-tr] { display: none !important; }
+    html[data-lang="tr"] [data-en] { display: none !important; }
+
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .profiler-box { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Product Navigation -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.png" alt="GroundEar Logo">
+        <span>GroundEar</span>
+        <span class="ver-pill">v1.4.0</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#demo"><span data-en>Live Demo</span><span data-tr>Canlı Demo</span></a>
+        <a href="#use-cases"><span data-en>Use Cases</span><span data-tr>Kullanım Alanları</span></a>
+        <a href="#hardware"><span data-en>VRAM Profiler</span><span data-tr>Donanım Hesaplayıcı</span></a>
+        <a href="#compare"><span data-en>Comparison</span><span data-tr>Karşılaştırma</span></a>
+        <a href="https://github.com/TunahanBasri/GroundEar" target="_blank" rel="noopener">GitHub</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <a href="#download" class="btn-sm-cta">
+          <span data-en>Download</span><span data-tr>İndir</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero container">
+    <div class="eyebrow">
+      <i class="eyebrow-dot"></i>
+      <span data-en>Local Offline Runtime · One-Time Model Setup · No Process Injection</span>
+      <span data-tr>Yerel Çevrimdışı Çıkarım · Tek Seferlik Kurulum · Süreç Enjeksiyonu Yok</span>
+    </div>
+
+    <h1>
+      <span data-en>The ground has ears.<br>Now your screen does too.</span>
+      <span data-tr>Yerin kulağı var.<br>Artık ekranınızın da var.</span>
+    </h1>
+
+    <p class="lead">
+      <span data-en>Real-time desktop audio subtitler and neural speech translator for <strong>voiced games, anime/donghua, online meetings, and lectures</strong>. Captures OS audio loopback directly with <strong>0 MB STT VRAM</strong> on CPU and ~95 ms post-VAD inference.</span>
+      <span data-tr><strong>Sesli oyunlar, anime/donghua, çevrimiçi toplantılar ve dersler</strong> için gerçek zamanlı masaüstü ses altyazısı ve nöral çeviri motoru. Sistem ses çıkışını doğrudan yakalar; CPU'da <strong>0 MB STT VRAM</strong> ile ~95 ms hızında çalışır.</span>
+    </p>
+
+    <div class="cta-row" id="download">
+      <a class="btn-primary" href="https://github.com/TunahanBasri/GroundEar/releases/latest/download/GroundEar-v1.4.0-Windows.zip">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 5.5 10.5 4.5v7H3v-6zm8.5-1.15L21 3v8.5h-9.5V4.35zM3 12.5h7.5v7L3 18.5v-6zm8.5 0H21V21l-9.5-1.35V12.5z"/>
+        </svg>
+        <span>
+          <span data-en>Download for Windows</span><span data-tr>Windows İçin İndir</span>
+          <span class="btn-sub">(v1.4.0 · 12.1 MB .zip)</span>
+        </span>
+      </a>
+      <a class="btn-secondary" href="https://github.com/TunahanBasri/GroundEar/releases/latest/download/GroundEar-v1.4.0-Linux.zip">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+        <span>
+          <span data-en>Download for Linux</span><span data-tr>Linux İçin İndir</span>
+          <span class="btn-sub">(PipeWire 48kHz · .sh)</span>
+        </span>
+      </a>
+      <a class="btn-secondary" href="https://github.com/TunahanBasri/GroundEar" target="_blank" rel="noopener">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+        </svg>
+        <span data-en>Source on GitHub</span><span data-tr>GitHub Kaynak Kodu</span>
+      </a>
+    </div>
+
+    <div class="trust-strip">
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <b data-en>No DLL Hooks</b><b data-tr>DLL Enjeksiyonu Yok</b>
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+        <b data-en>Tested on 4GB VRAM Laptops</b><b data-tr>4GB VRAM Laptoplarda Test Edildi</b>
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <b data-en>Bot-Free Transcripts (.srt / .txt)</b><b data-tr>Botsuz Toplantı Dökümü (.srt / .txt)</b>
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <b data-en>Zero Telemetry</b><b data-tr>Sıfır Telemetri</b>
+      </span>
+    </div>
+
+    <!-- Live Video Showcase -->
+    <div class="video-shell" id="demo">
+      <div class="video-topbar">
+        <div class="dots">
+          <i style="background:#ff5f56"></i>
+          <i style="background:#ffbd2e"></i>
+          <i style="background:#27c93f"></i>
+        </div>
+        <span>
+          <span data-en>LIVE BENCHMARK · WASAPI 48kHz Loopback → CPU STT (0 MB VRAM) → INT8 CUDA MT (~60ms)</span>
+          <span data-tr>CANLI TEST · WASAPI 48kHz Loopback → CPU STT (0 MB VRAM) → INT8 CUDA MT (~60ms)</span>
+        </span>
+        <span>HUD (Tested 60 FPS)</span>
+      </div>
+      <video controls playsinline preload="metadata" poster="assets/banner.jpg">
+        <source src="assets/demo.mp4" type="video/mp4">
+      </video>
+    </div>
+  </header>
+
+  <!-- Use Cases (SEO Optimized & Brand-Free) -->
+  <section id="use-cases" class="container">
+    <div class="sec-head">
+      <span class="sec-tag"><span data-en>Universal Desktop Audio</span><span data-tr>Evrensel Masaüstü Ses Motoru</span></span>
+      <h2>
+        <span data-en>One Acoustic Pipeline. Every Desktop Workflow.</span>
+        <span data-tr>Tek Akustik Boru Hattı. Her Masaüstü Akışı.</span>
+      </h2>
+      <p>
+        <span data-en>If audio plays through your headphones or speakers, GroundEar transcribes and translates it locally after one-time model setup.</span>
+        <span data-tr>Kulaklığınızdan veya hoparlörünüzden duyabildiğiniz her sesi tek seferlik model kurulumunun ardından yerel olarak altyazıya ve çeviriye dönüştürür.</span>
+      </p>
+    </div>
+
+    <div class="grid-4">
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3><span data-en>Voiced Games &amp; Cutscenes</span><span data-tr>Sesli Oyunlar &amp; Ara Sahneler</span></h3>
+        <p>
+          <span data-en>Captures standard OS audio loopback without reading game memory or injecting DLLs, paired with a Win32 click-through HUD. <em>(Compatibility with individual games/anti-cheat software is not officially verified.)</em></span>
+          <span data-tr>Oyun belleğini okumadan ve DLL enjekte etmeden standart işletim sistemi ses çıkışını dinler; tıklamalar arkadaki pencereye geçer. <em>(Tekil oyun/anti-cheat uyumluluğu garanti edilmez.)</em></span>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </div>
+        <h3><span data-en>Bot-Free Online Meetings &amp; Lectures</span><span data-tr>Botsuz Canlı Toplantı &amp; Dersler</span></h3>
+        <p>
+          <span data-en>Follow foreign-language online meetings, video conferences, webinars, and university lectures locally. No external recording bots join the call, with optional RAM-buffered <code>.txt</code> / <code>.srt</code> export.</span>
+          <span data-tr>Yabancı dildeki çevrimiçi toplantılarınızı, video konferansları, seminerleri ve dersleri yerel olarak takip edin. Görüşmeye dış bot girmez; isteğe bağlı <code>.txt</code> / <code>.srt</code> dökümü alınır.</span>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l3-7 4 14 3-7h7"/></svg>
+        </div>
+        <h3><span data-en>Anime, Donghua &amp; Visual Novels</span><span data-tr>Anime, Donghua &amp; Görsel Romanlar</span></h3>
+        <p>
+          <span data-en>Neural Silero VAD v5 separates speech from instrumental soundtracks, paired with Literary Mode (3B INT8) and an O(n) Regex Trie glossary engine for domain terminology.</span>
+          <span data-tr>Nöral Silero VAD v5 insan sesini arka plan müziklerinden ayırır; Edebi Mod (3B INT8) ve terim sözlüğü motoruyla deyimleri doğal cümle yapısıyla çevirir.</span>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+        </div>
+        <h3><span data-en>Asymmetric CPU + GPU Split</span><span data-tr>Asimetrik CPU + GPU Bölüşümü</span></h3>
+        <p>
+          <span data-en>Speech recognition runs on 4–6 CPU P-Cores (0 MB GPU VRAM), reserving GPU memory for rendering and INT8 neural translation (benchmarked on RTX 3050 Ti 4GB Laptop GPU).</span>
+          <span data-tr>Konuşma tanıma işlemcinin P-Core çekirdeklerinde 0 MB VRAM ile koşar; GPU belleği görüntü işleme ve hafif INT8 çeviri için korunur (RTX 3050 Ti 4GB'da ölçüldü).</span>
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Interactive 4GB VRAM Hardware Budget Profiler -->
+  <section id="hardware" class="container">
+    <div class="sec-head">
+      <span class="sec-tag"><span data-en>Interactive Hardware Estimator</span><span data-tr>İnteraktif Donanım Hesaplayıcı</span></span>
+      <h2>
+        <span data-en>Designed Around Entry-Level 4 GB VRAM Budgets</span>
+        <span data-tr>4 GB VRAM Laptoplardan İş İstasyonlarına Ölçeklenen Mimari</span>
+      </h2>
+      <p>
+        <span data-en>Select your hardware tier and workflow to inspect nominal model VRAM footprint and post-VAD inference latency.</span>
+        <span data-tr>Ekran kartınızı ve kullanım senaryonuzu seçerek model VRAM ayak izini ve saf çıkarım gecikmesini inceleyin.</span>
+      </p>
+    </div>
+
+    <div class="profiler-box">
+      <div class="profiler-controls">
+        <div class="ctrl-group">
+          <label for="gpuSelect"><span data-en>Graphics Card / Hardware Tier</span><span data-tr>Ekran Kartı / Donanım Seviyesi</span></label>
+          <select id="gpuSelect" onchange="updateProfiler()">
+            <option value="4gb" selected>4 GB VRAM Laptop (RTX 3050 / 3050 Ti / GTX 1650)</option>
+            <option value="8gb">6–8 GB VRAM Mid-Range (RTX 3060 / 4060 / 3070)</option>
+            <option value="16gb">16–24 GB+ Workstation (RTX 4080 / 4090 / 3090)</option>
+            <option value="cpu">Integrated Laptop CPU Only (No Dedicated GPU)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label for="modeSelect"><span data-en>Target Workflow</span><span data-tr>Kullanım Senaryosu</span></label>
+          <select id="modeSelect" onchange="updateProfiler()">
+            <option value="fast" selected>Fast Mode — Games &amp; Online Meetings (~60ms MT)</option>
+            <option value="literary">Literary Mode — Media, Cutscenes &amp; Lectures (~200ms MT)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="profiler-metrics">
+        <div class="metric-tile">
+          <div class="metric-val" id="mSttVram">0 MB</div>
+          <div class="metric-lbl"><span data-en>STT GPU VRAM (CPU Isolated)</span><span data-tr>STT Ekran Kartı Yükü (CPU İzole)</span></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-val" id="mMtVram">~1.5 GB</div>
+          <div class="metric-lbl"><span data-en>Translation Model VRAM</span><span data-tr>Çeviri Modeli VRAM Kullanımı</span></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-val" id="mLatency">~95 ms</div>
+          <div class="metric-lbl"><span data-en>Post-VAD Model Inference</span><span data-tr>Saf Model Çıkarım Süresi</span></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-val" id="mRecEngine" style="font-size:18px; padding-top:6px;">SenseVoice + NLLB 1.3B</div>
+          <div class="metric-lbl"><span data-en>Recommended Pipeline</span><span data-tr>Önerilen Model Çifti</span></div>
+        </div>
+      </div>
+
+      <div class="vram-bar-wrap">
+        <div class="vram-bar-header">
+          <span id="barTitle">4.0 GB Nominal VRAM Allocation</span>
+          <span id="barFreeLabel">~2.5 GB Unallocated by GroundEar (shared with OS/Game)</span>
+        </div>
+        <div class="vram-bar">
+          <div class="seg-stt" style="width: 2%" title="CPU STT: 0 MB VRAM"></div>
+          <div class="seg-mt" id="barMt" style="width: 37.5%"></div>
+          <div class="seg-free"></div>
+        </div>
+        <div class="vram-legend">
+          <span><i class="dot" style="background:var(--emerald)"></i>STT (CPU: 0 MB VRAM)</span>
+          <span><i class="dot" style="background:#00f0ff"></i>Neural Translation (INT8 CUDA)</span>
+          <span><i class="dot" style="background:rgba(255,255,255,0.18)"></i>Remaining VRAM (OS Compositor + Application)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table -->
+  <section id="compare" class="container">
+    <div class="sec-head">
+      <span class="sec-tag"><span data-en>Architectural Comparison</span><span data-tr>Mimari Karşılaştırma</span></span>
+      <h2>
+        <span data-en>Audio Loopback vs. Screen OCR, Hooks &amp; Cloud Bots</span>
+        <span data-tr>Sistem Sesi Yakalama vs. Ekran OCR, Bellek Kancası ve Bulut Botları</span>
+      </h2>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-en>Property</span><span data-tr>Özellik</span></th>
+            <th class="hi">GroundEar</th>
+            <th><span data-en>Screen OCR Tools</span><span data-tr>Ekran OCR Araçları</span></th>
+            <th><span data-en>DLL / Memory Injectors</span><span data-tr>DLL Bellek Kancaları</span></th>
+            <th><span data-en>Cloud Speech / Bot Services</span><span data-tr>Bulut Çeviri &amp; Bot Servisleri</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b style="color:var(--text)"><span data-en>Capture Mechanism</span><span data-tr>Yakalama Yöntemi</span></b></td>
+            <td class="hi"><span data-en>OS Audio Loopback (WASAPI / PipeWire)</span><span data-tr>İS Ses Döngüsü (WASAPI / PipeWire)</span></td>
+            <td><span data-en>Pixel screen scraping</span><span data-tr>Ekran pikseli tarama</span></td>
+            <td><span data-en>Process memory hooking</span><span data-tr>Uygulama belleğine müdahale</span></td>
+            <td><span data-en>Cloud upload / Call bot</span><span data-tr>Buluta ses yükleme / Toplantı botu</span></td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--text)"><span data-en>Process Interaction &amp; Call Privacy</span><span data-tr>Süreç Etkileşimi &amp; Gizlilik</span></b></td>
+            <td class="hi"><span data-en>No Process Injection · Bot-Free · Local</span><span data-tr>Enjeksiyon Yok · Botsuz · Yerel</span></td>
+            <td><span data-en>External, high frame-capture load</span><span data-tr>Harici, yüksek yakalama yükü</span></td>
+            <td><span class="warn-pill">INTRUSIVE</span><span data-en>Modifies target process</span><span data-tr>Hedef sürece müdahale eder</span></td>
+            <td><span class="warn-pill">EXTERNAL</span><span data-en>Bot joins call / Audio leaves PC</span><span data-tr>Görüşmeye bot girer / Ses dışarı gider</span></td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--text)"><span data-en>Supported Media</span><span data-tr>Desteklenen İçerik</span></b></td>
+            <td class="hi"><span data-en>Voiced Games, Media, Meetings &amp; Lectures</span><span data-tr>Sesli Oyunlar, Medya, Toplantı &amp; Dersler</span></td>
+            <td><span data-en>Requires visible on-screen text</span><span data-tr>Ekranda yazılı metin gerektirir</span></td>
+            <td><span data-en>Engine-specific patches</span><span data-tr>Yalnızca belirli oyun motorları</span></td>
+            <td><span data-en>Browser / Meeting audio only</span><span data-tr>Yalnızca toplantı/tarayıcı</span></td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--text)"><span data-en>Recurring Cost</span><span data-tr>Sürekli Maliyet</span></b></td>
+            <td class="hi"><span data-en>$0 Community Edition (Local Hardware)</span><span data-tr>$0 Topluluk Sürümü (Yerel Donanım)</span></td>
+            <td>Freemium / API Quota</td>
+            <td>Free</td>
+            <td>$15 – $50 / mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Final Download CTA -->
+  <section class="container">
+    <div class="cta-banner">
+      <h2>
+        <span data-en>Run Real-Time Speech Translation Locally</span>
+        <span data-tr>Gerçek Zamanlı Ses Çevirisini Kendi Donanımınızda Çalıştırın</span>
+      </h2>
+      <p>
+        <span data-en>Extract the 12.1 MB portable archive, download your preferred open-weights models once via the built-in Model Hub, and run completely offline thereafter.</span>
+        <span data-tr>12.1 MB taşınabilir paketi çıkartın, yerleşik Model Hub'dan dilediğiniz modelleri bir kez indirin ve sonrasında tamamen çevrimdışı kullanın.</span>
+      </p>
+      <div class="cta-row" style="margin-bottom:0">
+        <a class="btn-primary" href="https://github.com/TunahanBasri/GroundEar/releases/latest/download/GroundEar-v1.4.0-Windows.zip">
+          <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 5.5 10.5 4.5v7H3v-6zm8.5-1.15L21 3v8.5h-9.5V4.35zM3 12.5h7.5v7L3 18.5v-6zm8.5 0H21V21l-9.5-1.35V12.5z"/>
+          </svg>
+          <span data-en>Download GroundEar v1.4.0 (Windows)</span>
+          <span data-tr>GroundEar v1.4.0 İndir (Windows)</span>
+        </a>
+        <a class="btn-secondary" href="https://github.com/TunahanBasri/GroundEar/releases" target="_blank" rel="noopener">
+          <span data-en>All Releases &amp; Linux Bundle →</span>
+          <span data-tr>Tüm Sürümler &amp; Linux Paketi →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-inner">
+      <div>
+        <strong>GroundEar</strong> · PolyForm Noncommercial 1.0.0 (Source-Available Community Edition) ·
+        <span data-en>Engineered by</span><span data-tr>Geliştirici:</span>
+        <a href="../index.html" style="color:var(--text); text-decoration:underline;">Tunahan Basri</a>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/TunahanBasri/GroundEar" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/TunahanBasri/GroundEar/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="../GroundWiki/index.html">GroundWiki Spec</a>
+        <a href="../index.html">Developer Hub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleLang() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-lang') === 'en' ? 'tr' : 'en';
+      html.setAttribute('data-lang', next);
+      html.setAttribute('lang', next);
+      document.getElementById('langBtn').textContent = next === 'en' ? 'TR' : 'EN';
+      updateProfiler();
+    }
+
+    function updateProfiler() {
+      const gpu = document.getElementById('gpuSelect').value;
+      const mode = document.getElementById('modeSelect').value;
+      const isTr = document.documentElement.getAttribute('data-lang') === 'tr';
+
+      const mStt = document.getElementById('mSttVram');
+      const mMt = document.getElementById('mMtVram');
+      const mLat = document.getElementById('mLatency');
+      const mEng = document.getElementById('mRecEngine');
+      const barMt = document.getElementById('barMt');
+      const barTitle = document.getElementById('barTitle');
+      const barFree = document.getElementById('barFreeLabel');
+
+      mStt.textContent = '0 MB';
+
+      if (gpu === 'cpu') {
+        mMt.textContent = '0 MB (RAM)';
+        mLat.textContent = '~240 ms';
+        mEng.textContent = 'SenseVoice + NLLB 600M (CPU)';
+        barMt.style.width = '0%';
+        barTitle.textContent = isTr ? 'Harici GPU Yok — Sistem RAM Modu' : 'Integrated Mode — System RAM Execution';
+        barFree.textContent = isTr ? '0 MB Harici VRAM Kullanımı' : '0 MB Dedicated VRAM Used';
+      } else if (gpu === '4gb') {
+        if (mode === 'fast') {
+          mMt.textContent = '~1.5 GB';
+          mLat.textContent = '~95 ms';
+          mEng.textContent = 'SenseVoice + NLLB 1.3B INT8';
+          barMt.style.width = '37.5%';
+          barTitle.textContent = isTr ? '4.0 GB Nominal VRAM Dağılımı' : '4.0 GB Nominal VRAM Allocation';
+          barFree.textContent = isTr ? '~2.5 GB Kalan (İS/Oyun ile Paylaşılır)' : '~2.5 GB Remaining (Shared with OS/Game)';
+        } else {
+          mMt.textContent = '~3.2 GB';
+          mLat.textContent = '~315 ms';
+          mEng.textContent = 'Paraformer + MADLAD 3B INT8';
+          barMt.style.width = '80%';
+          barTitle.textContent = isTr ? '4.0 GB VRAM (Medya / Toplantı / 2D Modu)' : '4.0 GB VRAM (Media / Meeting / 2D Mode)';
+          barFree.textContent = isTr ? '~0.8 GB Kalan (Masaüstü / Video İçin)' : '~0.8 GB Remaining (Video / Desktop)';
+        }
+      } else if (gpu === '8gb') {
+        mMt.textContent = mode === 'fast' ? '~1.5 GB' : '~3.2 GB';
+        mLat.textContent = mode === 'fast' ? '~85 ms' : '~165 ms';
+        mEng.textContent = mode === 'fast' ? 'SenseVoice + NLLB 1.3B' : 'Paraformer + MADLAD 3B';
+        barMt.style.width = mode === 'fast' ? '19%' : '40%';
+        barTitle.textContent = isTr ? '8.0 GB Nominal VRAM Dağılımı' : '8.0 GB Nominal VRAM Allocation';
+        barFree.textContent = mode === 'fast'
+          ? (isTr ? '~6.5 GB Kalan (3D Oyunlar & İS)' : '~6.5 GB Remaining (3D Games & OS)')
+          : (isTr ? '~4.8 GB Kalan (Oyun & Medya)' : '~4.8 GB Remaining (Games & Media)');
+      } else {
+        mMt.textContent = mode === 'fast' ? '~3.1 GB' : '~4.5 GB';
+        mLat.textContent = '< 80 ms';
+        mEng.textContent = mode === 'fast' ? 'Whisper Turbo + NLLB 3.3B' : 'Paraformer + Local Ollama Model / MADLAD';
+        barMt.style.width = '22%';
+        barTitle.textContent = isTr ? '16–24 GB VRAM İş İstasyonu Dağılımı' : '16–24 GB VRAM Workstation Allocation';
+        barFree.textContent = isTr ? '%78+ VRAM Serbest' : '78%+ VRAM Unallocated';
+      }
+    }
+    updateProfiler();
+  </script>
+</body>
+</html>
