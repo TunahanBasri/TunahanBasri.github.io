@@ -446,8 +446,8 @@
       </div>
 
       <div class="nav-right">
-        <button class="btn-ghost" id="langBtn" onclick="toggleLang()">TR</button>
-        <a href="https://github.com/TunahanBasri" target="_blank" rel="noopener" class="btn-ghost">GitHub ↗</a>
+        <button type="button" class="btn-ghost" id="langBtn" onclick="toggleLang()">TR</button>
+        <a href="https://github.com/TunahanBasri" target="_blank" rel="noopener" class="btn-ghost" aria-label="GitHub — Tunahan Basri">GitHub ↗</a>
         <a href="https://github.com/sponsors/TunahanBasri" target="_blank" rel="noopener" class="btn-ghost">Sponsor ↗</a>
       </div>
     </div>
@@ -471,20 +471,20 @@
     </section>
 
     <div class="toolbar">
-      <div class="filter-pills" role="tablist">
-        <button class="pill-btn active" data-filter="all" onclick="setCategory('all', this)">
+      <div class="filter-pills" role="group" aria-label="Project categories">
+        <button type="button" class="pill-btn active" data-filter="all" aria-pressed="true" onclick="setCategory('all', this)">
           <span data-en>All</span><span data-tr>Tümü</span>
-          <span class="pill-count" id="cnt-all">2</span>
+          <span class="pill-count" id="cnt-all">4</span>
         </button>
-        <button class="pill-btn" data-filter="desktop" onclick="setCategory('desktop', this)">
+        <button type="button" class="pill-btn" data-filter="desktop" aria-pressed="false" onclick="setCategory('desktop', this)">
           <span data-en>Desktop Apps</span><span data-tr>Masaüstü</span>
-          <span class="pill-count" id="cnt-desktop">1</span>
+          <span class="pill-count" id="cnt-desktop">2</span>
         </button>
-        <button class="pill-btn" data-filter="standard" onclick="setCategory('standard', this)">
+        <button type="button" class="pill-btn" data-filter="standard" aria-pressed="false" onclick="setCategory('standard', this)">
           <span data-en>Open Standards</span><span data-tr>Açık Standartlar</span>
           <span class="pill-count" id="cnt-standard">1</span>
         </button>
-        <button class="pill-btn" data-filter="tools" onclick="setCategory('tools', this)">
+        <button type="button" class="pill-btn" data-filter="tools" aria-pressed="false" onclick="setCategory('tools', this)">
           <span data-en>System Tools</span><span data-tr>Sistem Araçları</span>
           <span class="pill-count" id="cnt-tools">1</span>
         </button>
@@ -494,7 +494,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input type="search" id="searchInput" class="search-input" placeholder="Filter projects..." oninput="applyFilters()">
+        <input type="search" id="searchInput" class="search-input" placeholder="Filter projects..." aria-label="Filter projects" oninput="applyFilters()">
       </div>
     </div>
 
@@ -536,7 +536,7 @@
           <a class="btn-visit" href="GroundEar/index.html">
             <span data-en>Open Product Site →</span><span data-tr>Ürün Sitesine Git →</span>
           </a>
-          <a class="btn-repo" href="https://github.com/TunahanBasri/GroundEar" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn-repo" href="https://github.com/TunahanBasri/GroundEar" target="_blank" rel="noopener" aria-label="GitHub — GroundEar">GitHub ↗</a>
         </div>
       </article>
 
@@ -573,7 +573,7 @@
           <a class="btn-visit" href="GroundWiki/index.html">
             <span data-en>Open Spec &amp; 2D Board →</span><span data-tr>Standart &amp; 2D Panoyu Aç →</span>
           </a>
-          <a class="btn-repo" href="https://github.com/TunahanBasri/GroundWiki" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn-repo" href="https://github.com/TunahanBasri/GroundWiki" target="_blank" rel="noopener" aria-label="GitHub — GroundWiki">GitHub ↗</a>
         </div>
       </article>
 
@@ -611,7 +611,7 @@
           <a class="btn-visit" href="touchpainted/index.html">
             <span data-en>Open Product Site →</span><span data-tr>Ürün Sitesine Git →</span>
           </a>
-          <a class="btn-repo" href="https://github.com/TunahanBasri/touchpainted" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn-repo" href="https://github.com/TunahanBasri/touchpainted" target="_blank" rel="noopener" aria-label="GitHub — touchpainted">GitHub ↗</a>
         </div>
       </article>
 
@@ -647,7 +647,7 @@
           <a class="btn-visit" href="BT-DualBoot-Tools/index.html">
             <span data-en>Open Product Site →</span><span data-tr>Ürün Sitesine Git →</span>
           </a>
-          <a class="btn-repo" href="https://github.com/TunahanBasri/BT-DualBoot-Tools" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn-repo" href="https://github.com/TunahanBasri/BT-DualBoot-Tools" target="_blank" rel="noopener" aria-label="GitHub — BT-DualBoot-Tools">GitHub ↗</a>
         </div>
       </article>
     </section>
@@ -669,7 +669,9 @@
 
     function updateSearchPlaceholder() {
       const lang = document.documentElement.getAttribute('data-lang') === 'tr' ? 'tr' : 'en';
-      document.getElementById('searchInput').placeholder = lang === 'tr' ? 'Proje ara...' : 'Filter projects...';
+      const searchInput = document.getElementById('searchInput');
+      searchInput.placeholder = lang === 'tr' ? 'Proje ara...' : 'Filter projects...';
+      searchInput.setAttribute('aria-label', lang === 'tr' ? 'Proje ara' : 'Filter projects');
     }
 
     function toggleLang() {
@@ -691,8 +693,14 @@
 
     function setCategory(cat, btnEl) {
       activeCategory = cat;
-      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
+      document.querySelectorAll('.pill-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.setAttribute('aria-pressed', 'true');
+      }
       applyFilters();
     }
 
