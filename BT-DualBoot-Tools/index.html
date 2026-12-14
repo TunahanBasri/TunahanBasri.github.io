@@ -60,7 +60,7 @@
       --border-em: rgba(16, 185, 129, 0.34);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --dim: #64748b;
+      --dim: #8494a7;
       --emerald: #10b981;
       --sky: #38bdf8;
       --rose: #f43f5e;
@@ -494,7 +494,7 @@
     .method { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font: 13px inherit; }
     .method.on { border-color: #10b981; color: var(--text); }
     .term { margin-top: 10px; padding: 12px; border-radius: 8px; background: #05080c; border: 1px solid var(--border); font: 12.5px/1.6 monospace; color: #d1d5db; white-space: pre-wrap; }
-    .term .ok { color: #34d399; } .term .dim { color: #6b7280; }
+    .term .ok { color: #34d399; } .term .dim { color: #8a93a2; }
       .hl { background: rgba(16,185,129,.28); color: #6ee7b7; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
     .callout.ok { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.5); color: #d1fae5; }
     .callout.info { background: rgba(56,189,248,.07); border-color: rgba(56,189,248,.35); color: #e0f2fe; }
@@ -524,7 +524,7 @@
       </div>
 
       <div class="nav-actions">
-        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
         <a class="btn-sm-cta" href="https://github.com/TunahanBasri/BT-DualBoot-Tools/releases/latest" target="_blank" rel="noopener">
           <span data-en>Download</span><span data-tr>İndir</span>
         </a>
@@ -532,6 +532,7 @@
     </div>
   </nav>
 
+  <main>
   <header class="hero container">
     <div class="eyebrow">
       <span data-en>WINDOWS &amp; LINUX DUAL-BOOT · MIT LICENSE</span>
@@ -663,6 +664,7 @@ sudo python3 sync.py btkeys.json</pre>
       <a href="https://github.com/TunahanBasri/BT-DualBoot-Tools/blob/main/KULLANIM_KILAVUZU.md" target="_blank" rel="noopener">Türkçe Kolay Kullanım Kılavuzu →</a>
     </div>
   </section>
+  </main>
 
   <footer>
     <div class="container foot-row">
@@ -718,7 +720,7 @@ sudo python3 sync.py btkeys.json</pre>
       const osName = { any: 'ANY', lin: 'LINUX', win: 'WINDOWS' };
       document.getElementById('stepper').innerHTML = tabs.map(function (t, i) {
         return (i ? '<span class="arrow">→</span>' : '') +
-          '<button class="step-tab' + (i === cur ? ' active' : '') + (done[i] && i !== cur ? ' done' : '') + '" onclick="goStep(' + i + ')">' +
+          '<button type="button" class="step-tab' + (i === cur ? ' active' : '') + (done[i] && i !== cur ? ' done' : '') + '" onclick="goStep(' + i + ')">' +
           '<span class="os-chip ' + t[0] + '">' + osName[t[0]] + '</span>' + (i) + '. ' + t[1] + '</button>';
       }).join('');
 
@@ -726,7 +728,7 @@ sudo python3 sync.py btkeys.json</pre>
       const pvFile = document.getElementById('pvFile');
       const pvBadge = document.getElementById('pvBadge');
       const pvCode = document.getElementById('pvCode');
-      const next = function (label) { return '<button class="btn-sim" onclick="finishStep(' + cur + ')">' + label + '</button>'; };
+      const next = function (label) { return '<button type="button" class="btn-sim" onclick="finishStep(' + cur + ')">' + label + '</button>'; };
 
       if (cur === 0) {
         stage.innerHTML = '<div><h3><span class="os-chip lin">LINUX</span><span class="os-chip win">WINDOWS</span>' + T('Step 0: Get the tool on both systems', 'Adım 0: Aracı iki sistemde de edinin') + '</h3>' +
@@ -744,7 +746,7 @@ sudo python3 sync.py btkeys.json</pre>
           '<li>' + T('Put the mouse/keyboard in pairing mode.', 'Fareyi/klavyeyi eşleştirme moduna alın.') + '</li>' +
           '<li>' + T('Open <b>Settings → Bluetooth</b> and connect it. Do not remove the pairing later.', '<b>Ayarlar → Bluetooth</b>\'tan bağlayın. Eşleşmeyi sonra silmeyin.') + '</li></ol>' +
           '<div class="callout warn">' + T('This must come first: Linux creates the device profile file that the tool edits later. Without it, sync fails.', 'Bu adım önce olmalı: Linux, aracın sonra düzenleyeceği cihaz profil dosyasını burada oluşturur. Yoksa eşitleme başarısız olur.') + '</div></div>' +
-          '<div class="try-actions">' + (done[1] ? next(T('Continue to Windows →', 'Windows\'a geç →')) : '<button class="btn-sim" onclick="done[1]=true;renderTry()">' + T('I paired it in Linux', 'Linux\'ta eşleştirdim') + '</button>') + '</div>';
+          '<div class="try-actions">' + (done[1] ? next(T('Continue to Windows →', 'Windows\'a geç →')) : '<button type="button" class="btn-sim" onclick="done[1]=true;renderTry()">' + T('I paired it in Linux', 'Linux\'ta eşleştirdim') + '</button>') + '</div>';
         pvFile.textContent = '/var/lib/bluetooth/<ADAPTER>/<DEVICE>/info';
         pvBadge.className = done[1] ? 'pv-badge-ok' : 'pv-badge-warn'; pvBadge.textContent = done[1] ? T('CREATED', 'OLUŞTU') : T('PENDING', 'BEKLİYOR');
         pvCode.innerHTML = done[1] ? '[General]\nName=Wireless Mouse\n\n[LinkKey]\nKey=' + hl(OLD_KEY) + '\n    ↑ ' + T('Linux key (goes stale after Windows pairing)', 'Linux anahtarı (Windows eşleşmesinden sonra geçersiz kalır)') : '# ' + T('Pair the device in Linux to create this file.', 'Bu dosyayı oluşturmak için cihazı Linux\'ta eşleştirin.');
@@ -754,7 +756,7 @@ sudo python3 sync.py btkeys.json</pre>
           '<li>' + T('Pairing mode again, then <b>Settings → Bluetooth &amp; devices</b> and connect. The device now stores a new key; the Linux one is invalid.', 'Tekrar eşleştirme modu, sonra <b>Ayarlar → Bluetooth ve cihazlar</b>\'dan bağlayın. Cihaz yeni anahtarı saklar; Linux\'taki geçersiz olur.') + '</li>' +
           '<li>' + T('Open the tool folder, right-click <b>Export-Keys.bat</b> → <b>Run as administrator</b>.', 'Araç klasörünü açın, <b>Export-Keys.bat</b> dosyasına sağ tık → <b>Yönetici olarak çalıştır</b>.') + '</li></ol>' +
           '<div class="callout key"><b>' + T('Which one is the password?', 'Şifre hangisi?') + '</b> ' + T('The <code>link_key</code> (32 hex characters) inside <code>btkeys.json</code>. You never type it by hand; the file carries it to Linux.', '<code>btkeys.json</code> içindeki <code>link_key</code> (32 karakterlik hex). Elle yazmazsınız; dosya onu Linux\'a taşır.') + '</div></div>' +
-          '<div class="try-actions">' + (done[2] ? next(T('Continue to transfer →', 'Taşımaya geç →')) : '<button class="btn-sim" onclick="done[2]=true;renderTry()">' + T('Run Export-Keys.bat as admin', 'Export-Keys.bat\'ı yönetici çalıştır') + '</button>') + '</div>';
+          '<div class="try-actions">' + (done[2] ? next(T('Continue to transfer →', 'Taşımaya geç →')) : '<button type="button" class="btn-sim" onclick="done[2]=true;renderTry()">' + T('Run Export-Keys.bat as admin', 'Export-Keys.bat\'ı yönetici çalıştır') + '</button>') + '</div>';
         pvFile.textContent = done[2] ? 'btkeys.json' : 'Export-Keys.bat';
         pvBadge.className = done[2] ? 'pv-badge-ok' : 'pv-badge-warn'; pvBadge.textContent = done[2] ? T('EXPORTED', 'ÇIKARILDI') : T('WAITING', 'BEKLİYOR');
         pvCode.innerHTML = done[2] ? '{\n  "adapter": "AA:BB:CC:11:22:33",\n  "device": "D4:E5:F6:77:88:99",\n  "link_key": "' + hl(NEW_KEY) + '"\n' + ' '.repeat(15) + '↑ ' + T('THE PASSWORD (link_key)', 'ŞİFRE BU (link_key)') + '\n}' : '# ' + T('Right-click Export-Keys.bat → Run as administrator', 'Export-Keys.bat → sağ tık → Yönetici olarak çalıştır');
@@ -762,7 +764,7 @@ sudo python3 sync.py btkeys.json</pre>
         const ms = [['A', T('Cloud / chat to yourself', 'Bulut / kendine mesaj')], ['B', T('Windows C:\\ drive from Linux', 'Linux\'tan Windows C:\\ diski')], ['C', T('USB flash drive', 'USB bellek')]];
         stage.innerHTML = '<div><h3><span class="os-chip any">WINDOWS → LINUX</span>' + T('Step 3: Carry btkeys.json to Linux', 'Adım 3: btkeys.json\'u Linux\'a taşıyın') + '</h3>' +
           '<p>' + T('Only this one file moves. Pick how you will carry it:', 'Taşınan tek şey bu dosya. Nasıl taşıyacağınızı seçin:') + '</p>' +
-          '<div class="method-row">' + ms.map(function (m) { return '<button class="method' + (method === m[0] ? ' on' : '') + '" onclick="pickMethod(\'' + m[0] + '\')">' + m[1] + '</button>'; }).join('') + '</div>' +
+          '<div class="method-row">' + ms.map(function (m) { return '<button type="button" class="method' + (method === m[0] ? ' on' : '') + '" onclick="pickMethod(\'' + m[0] + '\')">' + m[1] + '</button>'; }).join('') + '</div>' +
           '<div class="callout warn">' + T('The key is a secret. If you send it by chat or cloud, delete it afterwards.', 'Anahtar bir sırdır. Sohbet veya bulutla gönderdiyseniz işiniz bitince silin.') + '</div></div>' +
           '<div class="try-actions">' + (method ? next(T('File is in Linux → Step 4', 'Dosya Linux\'ta → Adım 4')) : '<span class="match-status neutral">' + T('Choose a method first', 'Önce bir yöntem seçin') + '</span>') + '</div>';
         pvFile.textContent = method === 'A' ? '~/Downloads/btkeys.json' : method === 'B' ? '/mnt/windows/.../btkeys.json' : method === 'C' ? '/media/usb/btkeys.json' : 'btkeys.json';
@@ -773,7 +775,7 @@ sudo python3 sync.py btkeys.json</pre>
           '<ol class="how-list"><li>' + T('Open a terminal in the tool folder and run:', 'Araç klasöründe terminal açıp şunu çalıştırın:') + '<code class="cmd">sudo python3 sync.py</code></li>' +
           '<li>' + T('When it asks, drag <b>btkeys.json</b> into the terminal (or type its path) and press <b>Enter</b>.', 'Sorduğunda <b>btkeys.json</b>\'u terminale sürükleyin (veya yolunu yazın) ve <b>Enter</b>\'a basın.') + '</li></ol>' +
           '<div class="term"><span class="dim">$ sudo python3 sync.py</span>\n' + T('Drag btkeys.json here and press Enter:', 'btkeys.json dosyasını buraya sürükleyin ve Enter\'a basın:') + '</div>' +
-          '<div class="input-row" style="margin-top:8px"><input id="syncFile" class="key-input" type="text" placeholder="/home/you/Downloads/btkeys.json" onkeydown="if(event.key===\'Enter\')runSync()"><button class="btn-sim-ghost" onclick="dropSample()">' + T('Drop sample file', 'Örnek dosyayı bırak') + '</button><button class="btn-sim" onclick="runSync()">' + T('Run', 'Çalıştır') + '</button></div>' +
+          '<div class="input-row" style="margin-top:8px"><input id="syncFile" class="key-input" type="text" placeholder="/home/you/Downloads/btkeys.json" aria-label="' + T('Path to btkeys.json', 'btkeys.json dosya yolu') + '" onkeydown="if(event.key===\'Enter\')runSync()"><button type="button" class="btn-sim-ghost" onclick="dropSample()">' + T('Drop sample file', 'Örnek dosyayı bırak') + '</button><button type="button" class="btn-sim" onclick="runSync()">' + T('Run', 'Çalıştır') + '</button></div>' +
           '<div id="syncMsg" class="match-status neutral" style="margin-top:8px">' + T('Click "Drop sample file", then Run.', '"Örnek dosyayı bırak"a, sonra Çalıştır\'a tıklayın.') + '</div>' +
           (syncOut ? '<div class="term"><span class="ok">[OK]</span> ' + T('Backup saved to /var/lib/bluetooth/backups/', 'Yedek /var/lib/bluetooth/backups/ içine alındı') + '\n<span class="ok">[OK]</span> ' + T('Key written to .../info', 'Anahtar .../info dosyasına yazıldı') + '\n<span class="ok">[OK]</span> ' + T('bluetooth service restarted', 'bluetooth servisi yeniden başlatıldı') + '\n<span class="ok">[OK] Wireless Mouse → CONNECTED</span></div>' : '') + '</div>';
         pvFile.textContent = '/var/lib/bluetooth/<ADAPTER>/<DEVICE>/info';
@@ -783,10 +785,10 @@ sudo python3 sync.py btkeys.json</pre>
         stage.innerHTML = '<div><h3><span class="os-chip any">DONE</span>' + T('Step 5: Success, Windows == Linux', 'Adım 5: Başarılı, Windows == Linux') + '</h3>' +
           '<div class="callout ok"><b>' + T('Password verified.', 'Şifre doğrulandı.') + '</b> ' + T('Windows and Linux now hold the same link_key. Reboot between them and the device reconnects on its own.', 'Windows ve Linux artık aynı link_key\'e sahip. Aralarında yeniden başlatın; cihaz kendiliğinden bağlanır.') + '</div>' +
           '<p class="faq-title">' + T('One last question: what will you do if it fails on your machine?', 'Son bir soru: Sizde başarısız olursa ne yapacaksınız?') + '</p>' +
-          '<div class="method-row"><button class="method' + (faq === 1 ? ' on' : '') + '" onclick="setFaq(1)">' + T('The device does not connect', 'Cihaz bağlanmıyor') + '</button><button class="method' + (faq === 2 ? ' on' : '') + '" onclick="setFaq(2)">' + T('sync.py finds no device', 'sync.py cihaz bulamıyor') + '</button></div>' +
+          '<div class="method-row"><button type="button" class="method' + (faq === 1 ? ' on' : '') + '" onclick="setFaq(1)">' + T('The device does not connect', 'Cihaz bağlanmıyor') + '</button><button type="button" class="method' + (faq === 2 ? ' on' : '') + '" onclick="setFaq(2)">' + T('sync.py finds no device', 'sync.py cihaz bulamıyor') + '</button></div>' +
           (faq === 1 ? '<div class="callout info">' + T('Restore the automatic backup and restart Bluetooth:', 'Otomatik yedeği geri yükleyin ve Bluetooth\'u yeniden başlatın:') + '<code class="cmd">sudo python3 sync.py --rollback latest\nsudo systemctl restart bluetooth</code>' + T('Then repeat from Step 2.', 'Sonra 2. adımdan tekrarlayın.') + '</div>' :
            faq === 2 ? '<div class="callout info">' + T('Linux never created the device profile. Pair the device in Linux first (Step 1), then repeat Step 4.', 'Linux cihaz profilini hiç oluşturmamış. Önce cihazı Linux\'ta eşleştirin (Adım 1), sonra Adım 4\'ü tekrarlayın.') + '</div>' : '') + '</div>' +
-          '<div class="try-actions"><button class="btn-sim-ghost" onclick="restartTry()">' + T('Restart demo', 'Demoyu sıfırla') + '</button>' +
+          '<div class="try-actions"><button type="button" class="btn-sim-ghost" onclick="restartTry()">' + T('Restart demo', 'Demoyu sıfırla') + '</button>' +
           '<a class="btn-sim" href="https://github.com/TunahanBasri/BT-DualBoot-Tools/releases/latest" target="_blank" rel="noopener">' + T('Download v1.0.0 →', 'v1.0.0 İndir →') + '</a></div>';
         pvFile.textContent = 'Windows Registry == Linux BlueZ'; pvBadge.className = 'pv-badge-ok'; pvBadge.textContent = 'SYNCED (==)';
         pvCode.innerHTML = 'Windows Registry : ' + hl(NEW_KEY) + '\nLinux BlueZ info : ' + hl(NEW_KEY) + '\nMatch Check      : Windows == Linux (PASS)';

@@ -58,7 +58,7 @@
       --border-cyan: rgba(0, 240, 255, 0.35);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --dim: #64748b;
+      --dim: #8494a7;
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --emerald: #10b981;
@@ -295,6 +295,8 @@
     .dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .video-shell video {
       width: 100%;
+      height: auto;
+      aspect-ratio: 960 / 536;
       display: block;
       border-radius: 12px;
       background: #000;
@@ -523,7 +525,7 @@
   <nav class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="GroundEar Logo">
+        <img src="assets/logo-72.webp" alt="GroundEar Logo" width="36" height="36">
         <span>GroundEar</span>
         <span class="ver-pill">v1.4.0</span>
       </a>
@@ -537,7 +539,7 @@
       </div>
 
       <div class="nav-actions">
-        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
         <a href="#download" class="btn-sm-cta">
           <span data-en>Download</span><span data-tr>İndir</span>
         </a>
@@ -545,6 +547,7 @@
     </div>
   </nav>
 
+  <main>
   <!-- Hero Section -->
   <header class="hero container">
     <div class="eyebrow">
@@ -623,8 +626,9 @@
         </span>
         <span>HUD (Tested 60 FPS)</span>
       </div>
-      <video controls playsinline preload="metadata" poster="assets/banner.jpg">
+      <video controls playsinline preload="none" poster="assets/poster.webp" width="960" height="536">
         <source src="assets/demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/demo.vtt" srclang="en" label="English">
       </video>
     </div>
   </header>
@@ -843,6 +847,7 @@
       </div>
     </div>
   </section>
+  </main>
 
   <footer>
     <div class="container foot-inner">

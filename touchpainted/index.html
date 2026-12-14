@@ -58,7 +58,7 @@
       --border-rust: rgba(249, 115, 22, 0.35);
       --text: #fafafa;
       --muted: #a1a1aa;
-      --dim: #71717a;
+      --dim: #8e8e98;
       --rust: #f97316;
       --cyan: #00f0ff;
     }
@@ -243,6 +243,7 @@
     }
     .demo-shell img {
       width: 100%;
+      height: auto;
       display: block;
       border-radius: 10px;
       background: #000;
@@ -358,7 +359,7 @@
       </div>
 
       <div class="nav-actions">
-        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
         <a class="btn-sm-cta" href="https://github.com/TunahanBasri/touchpainted/releases/latest" target="_blank" rel="noopener">
           <span data-en>Download</span><span data-tr>İndir</span>
         </a>
@@ -366,6 +367,7 @@
     </div>
   </nav>
 
+  <main>
   <header class="hero container">
     <div class="eyebrow">
       <span data-en>WINDOWS 10 / 11 · PURE RUST · ZERO EXTERNAL CRATES</span>
@@ -403,7 +405,7 @@
         <span data-en>2-Finger Double-Tap → Draw Letter → Launch App</span>
         <span data-tr>2 Parmak Çift Dokunuş → Harf Çiz → Uygulama Aç</span>
       </div>
-      <img src="https://raw.githubusercontent.com/TunahanBasri/touchpainted/main/assets/demo.gif" alt="Two-finger double-tap on a laptop touchpad, then drawing the letter C">
+      <img src="https://raw.githubusercontent.com/TunahanBasri/touchpainted/main/assets/demo.gif" alt="Two-finger double-tap on a laptop touchpad, then drawing the letter C" width="480" height="270" loading="lazy" decoding="async">
     </div>
   </header>
 
@@ -495,6 +497,7 @@
       </article>
     </div>
   </section>
+  </main>
 
   <footer>
     <div class="container foot-row">

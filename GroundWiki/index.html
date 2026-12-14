@@ -55,7 +55,7 @@
       --border-subtle: rgba(255, 255, 255, 0.08);
       --text: #fafaf9;
       --muted: #a8a29e;
-      --dim: #78716c;
+      --dim: #968f88;
       --emerald: #10b981;
       --amber: #f59e0b;
       --crimson: #f43f5e;
@@ -536,12 +536,13 @@
       </div>
 
       <div class="nav-right">
-        <button class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
+        <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()">TR</button>
         <a href="https://github.com/TunahanBasri/GroundWiki" target="_blank" rel="noopener" class="btn-gh">GitHub (MIT)</a>
       </div>
     </div>
   </nav>
 
+  <main>
   <!-- Plain-Language Hero -->
   <header class="hero container">
     <div class="hero-kicker">
@@ -742,28 +743,28 @@
         <div class="insp-box">
           <div class="insp-title">
             <span><span data-en>1. Pick a Spoken Line to Simulate</span><span data-tr>1. Test Etmek İçin Bir Cümle Seçin</span></span>
-            <button onclick="resetScene()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-family:inherit;font-size:11px;">↺ Reset</button>
+            <button type="button" onclick="resetScene()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-family:inherit;font-size:11px;">↺ Reset</button>
           </div>
           <div class="scene-btns">
-            <button class="scene-btn active" onclick="triggerScene(0, this)">
+            <button type="button" class="scene-btn active" onclick="triggerScene(0, this)">
               <span data-en>"Elder Orion, Kaelen awaits your command."</span>
               <span data-tr>"Üstat Orion, Kaelen emrinizi bekliyor."</span>
               <small data-en>Checks who speaks to whom (Respect: "siz")</small>
               <small data-tr>Kimin kime hitap ettiğini kontrol eder (Saygı: "siz")</small>
             </button>
-            <button class="scene-btn" onclick="triggerScene(1, this)">
+            <button type="button" class="scene-btn" onclick="triggerScene(1, this)">
               <span data-en>"Lady Valeria blocked Kaelen's blade! Tā smiled coldly."</span>
               <span data-tr>"Lady Valeria, Kaelen'in kılıcını durdurdu! Tā soğukça gülümsedi."</span>
               <small data-en>Fixes ambiguous spoken pronoun "tā" (He vs. She)</small>
               <small data-tr>Seste aynı olan "tā" zamirinin cinsiyetini çözer</small>
             </button>
-            <button class="scene-btn" onclick="triggerScene(2, this)">
+            <button type="button" class="scene-btn" onclick="triggerScene(2, this)">
               <span data-en>"Master Orion pondered the Blind Seer's prophecy."</span>
               <span data-tr>"Usta Orion, Kör Kahin'in kehanetini düşündü."</span>
               <small data-en>Indirect link: Orion knows Blind Seer through Kaelen</small>
               <small data-tr>Dolaylı bağ: Orion, Kahin'i Kaelen üzerinden tanır</small>
             </button>
-            <button class="scene-btn" onclick="triggerScene(3, this)">
+            <button type="button" class="scene-btn" onclick="triggerScene(3, this)">
               <span data-en>"Scene Cut: Emperor Solaris enters the Solar Court."</span>
               <span data-tr>"Sahne Değişimi: İmparator Solaris saraya girer."</span>
               <small data-en>Old characters fade out automatically on scene change</small>
@@ -872,6 +873,7 @@ cd GroundWiki &amp;&amp; pip install -e .
 gwiki compile examples/fantasy_world.wiki.json -o examples/fantasy_world.gwiki.json
 gwiki inspect examples/fantasy_world.gwiki.json</pre>
   </section>
+  </main>
 
   <footer>
     <div class="container foot-row">
@@ -1228,9 +1230,11 @@ gwiki inspect examples/fantasy_world.gwiki.json</pre>
 
     synapticMatrix = computeSynapticMatrix(alphaGlobal);
     renderMatrixTable();
-    resizeCanvas();
     resetScene();
-    requestAnimationFrame(drawBoard);
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      drawBoard();
+    });
   </script>
 </body>
 </html>

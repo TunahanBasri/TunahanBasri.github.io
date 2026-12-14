@@ -533,7 +533,7 @@
           </div>
         </div>
         <div class="proj-actions">
-          <a class="btn-visit" href="GroundEar/index.html">
+          <a class="btn-visit" href="GroundEar/index.html" aria-label="Open Product Site — GroundEar" data-en-label="Open Product Site — GroundEar" data-tr-label="Ürün Sitesine Git — GroundEar">
             <span data-en>Open Product Site →</span><span data-tr>Ürün Sitesine Git →</span>
           </a>
           <a class="btn-repo" href="https://github.com/TunahanBasri/GroundEar" target="_blank" rel="noopener" aria-label="GitHub — GroundEar">GitHub ↗</a>
@@ -608,7 +608,7 @@
           </div>
         </div>
         <div class="proj-actions">
-          <a class="btn-visit" href="touchpainted/index.html">
+          <a class="btn-visit" href="touchpainted/index.html" aria-label="Open Product Site — touchpainted" data-en-label="Open Product Site — touchpainted" data-tr-label="Ürün Sitesine Git — touchpainted">
             <span data-en>Open Product Site →</span><span data-tr>Ürün Sitesine Git →</span>
           </a>
           <a class="btn-repo" href="https://github.com/TunahanBasri/touchpainted" target="_blank" rel="noopener" aria-label="GitHub — touchpainted">GitHub ↗</a>
@@ -644,7 +644,7 @@
           </div>
         </div>
         <div class="proj-actions">
-          <a class="btn-visit" href="BT-DualBoot-Tools/index.html">
+          <a class="btn-visit" href="BT-DualBoot-Tools/index.html" aria-label="Open Product Site — BT-DualBoot-Tools" data-en-label="Open Product Site — BT-DualBoot-Tools" data-tr-label="Ürün Sitesine Git — BT-DualBoot-Tools">
             <span data-en>Open Product Site →</span><span data-tr>Ürün Sitesine Git →</span>
           </a>
           <a class="btn-repo" href="https://github.com/TunahanBasri/BT-DualBoot-Tools" target="_blank" rel="noopener" aria-label="GitHub — BT-DualBoot-Tools">GitHub ↗</a>
@@ -680,6 +680,9 @@
       html.setAttribute('data-lang', next);
       html.setAttribute('lang', next);
       document.getElementById('langBtn').textContent = next === 'en' ? 'TR' : 'EN';
+      document.querySelectorAll('[data-en-label]').forEach(el => {
+        el.setAttribute('aria-label', el.getAttribute(next === 'tr' ? 'data-tr-label' : 'data-en-label'));
+      });
       updateSearchPlaceholder();
     }
 

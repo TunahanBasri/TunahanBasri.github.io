@@ -1,0 +1,4 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:15.000
+GroundEar live benchmark: capturing system audio via WASAPI loopback and rendering real-time translated subtitles on a transparent click-through overlay.
